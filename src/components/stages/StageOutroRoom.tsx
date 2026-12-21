@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Disc3 } from "lucide-react";
-import { OUTRO_CONTENT } from "@/data/content";
+import { INTRO_CONTENT, OUTRO_CONTENT } from "@/data/content";
+import { GuidedPointer } from "@/components/ui/GuidedPointer";
+import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 interface StageOutroRoomProps {
   onContinue: () => void;
@@ -13,11 +15,16 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
   const [played, setPlayed] = useState(false);
   const [staticBurst, setStaticBurst] = useState(false);
   const [videoMissing, setVideoMissing] = useState(false);
+  const { setDucking } = useBackgroundAudio();
+
+  useEffect(() => {
+    return () => setDucking("outro-video", false);
+  }, [setDucking]);
 
   const handlePlayMe = () => {
     if (played) return;
     setStaticBurst(true);
-    window.setTimeout(() => setStaticBurst(false), 300);
+    window.setTimeout(() => setStaticBurst(false), 320);
     setPlayed(true);
   };
 
@@ -26,12 +33,13 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
       aria-label="Outro TV and final video message"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_center,#1b171d_0%,#0a090b_78%)] px-4 py-8"
+      transition={{ duration: 0.7 }}
+      className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_center,#1b122b_0%,#08060d_78%)] px-4 py-8"
     >
       <div className="flex w-full max-w-2xl flex-col items-center gap-5">
         {/* Retro CRT TV */}
-        <div className="w-full max-w-[540px] rounded-2xl border border-white/10 bg-gradient-to-b from-[#232026] to-[#141217] p-4 shadow-[0_28px_70px_rgba(0,0,0,0.85)] sm:p-5">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-2 border-[#0d0c10] bg-[#070709] shadow-[inset_0_0_40px_rgba(0,0,0,0.95)]">
+        <div className="w-full max-w-[540px] rounded-2xl border border-[var(--lavender)]/15 bg-gradient-to-b from-[#211a30] to-[#120d1c] p-4 shadow-[0_28px_75px_rgba(0,0,0,0.88)] sm:p-5">
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-2 border-[#0c0912] bg-[#07050b] shadow-[inset_0_0_40px_rgba(0,0,0,0.95)]">
             <div className="crt-scanlines absolute inset-0 z-20" />
 
             <AnimatePresence>
@@ -40,7 +48,7 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 0.85 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 z-30 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.16)_0px,rgba(0,0,0,0.45)_2px,rgba(216,180,101,0.12)_4px)]"
+                  className="absolute inset-0 z-30 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.14)_0px,rgba(0,0,0,0.45)_2px,rgba(183,156,237,0.14)_4px)]"
                 />
               )}
             </AnimatePresence>
@@ -58,13 +66,19 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
                   autoPlay
                   controls
                   playsInline
-                  onError={() => setVideoMissing(true)}
+                  onPlay={() => setDucking("outro-video", true)}
+                  onPause={() => setDucking("outro-video", false)}
+                  onEnded={() => setDucking("outro-video", false)}
+                  onError={() => {
+                    setVideoMissing(true);
+                    setDucking("outro-video", false);
+                  }}
                   className="h-full w-full object-contain"
                 />
               </div>
             ) : (
-              <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-4 px-6 text-center">
-                <p className="font-editorial text-lg italic text-[var(--rose-soft)] sm:text-xl">
+              <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center">
+                <p className="font-editorial text-lg italic text-[var(--lilac)] sm:text-xl">
                   {OUTRO_CONTENT.videoPlaceholderText}
                 </p>
                 <p className="font-reel text-[10px] text-[var(--cream)]/45">
@@ -75,13 +89,13 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
           </div>
 
           <div className="mt-3 flex items-center justify-between px-1">
-            <span className="font-reel text-[10px] tracking-[0.3em] text-[var(--gold)]/80 uppercase">
-              SOFTSITES
+            <span className="font-reel text-[10px] tracking-[0.3em] text-[var(--lavender)]/85 uppercase">
+              {INTRO_CONTENT.brandName}
             </span>
             <span
               className={`h-2 w-2 rounded-full transition-colors ${
                 played
-                  ? "bg-[var(--gold)] shadow-[0_0_8px_rgba(216,180,101,0.75)]"
+                  ? "bg-[var(--lavender)] shadow-[0_0_8px_rgba(183,156,237,0.75)]"
                   : "bg-white/15"
               }`}
             />
@@ -89,23 +103,23 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
         </div>
 
         {/* DVD Player */}
-        <div className="flex w-full max-w-[440px] items-center justify-between rounded-xl border border-white/10 bg-[#18161c] px-5 py-3 shadow-xl">
+        <div className="flex w-full max-w-[440px] items-center justify-between rounded-xl border border-[var(--lavender)]/15 bg-[#161022] px-5 py-3 shadow-xl">
           <div className="flex items-center gap-3">
             <Disc3
-              className={`h-4 w-4 text-[var(--gold)] ${
+              className={`h-4 w-4 text-[var(--lavender)] ${
                 played ? "animate-spin" : "opacity-40"
               }`}
               aria-hidden="true"
             />
-            <span className="font-reel text-[10px] tracking-[0.26em] text-[var(--cream)]/70 uppercase">
-              SOFTSITES
+            <span className="font-reel text-[10px] tracking-[0.26em] text-[var(--cream)]/75 uppercase">
+              {INTRO_CONTENT.brandName}
             </span>
           </div>
           <div className="h-1.5 w-28 rounded-full bg-black/80 shadow-inner sm:w-36" />
           <div className="rounded border border-white/10 bg-black/90 px-2.5 py-1">
             <span
               className={`font-reel text-xs tracking-widest ${
-                played ? "text-[var(--rose-soft)]" : "text-white/35"
+                played ? "text-[var(--lilac)]" : "text-white/35"
               }`}
             >
               {played ? "00:01" : "00:00"}
@@ -116,34 +130,35 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
         {/* CD Rack or Continue CTA */}
         {!played ? (
           <div className="flex flex-col items-center gap-3 pt-1">
-            <p className="font-reel text-[11px] tracking-[0.28em] text-[var(--gold)]/85 uppercase">
+            <p className="font-reel text-[11px] tracking-[0.28em] text-[var(--lavender)]/85 uppercase">
               {OUTRO_CONTENT.rackLabel}
             </p>
             <button
               type="button"
               onClick={handlePlayMe}
               aria-label="Play final message CD"
-              className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-full border border-[var(--gold)]/70 cd-disc shadow-[0_0_24px_rgba(216,180,101,0.3)] transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+              className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-full border border-[var(--lavender)]/70 cd-disc shadow-[0_0_24px_rgba(183,156,237,0.3)] transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)]"
             >
-              <span className="h-5 w-5 rounded-full border border-white/30 bg-[#0d0c10]" />
+              <span className="h-5 w-5 rounded-full border border-white/30 bg-[#0d0a14]" />
               <span className="font-reel mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] tracking-wider text-[var(--cream)]">
                 {OUTRO_CONTENT.cdLabel}
               </span>
             </button>
-            <p className="font-reel text-[11px] tracking-[0.22em] text-[var(--cream)]/70 uppercase">
-              {OUTRO_CONTENT.prompt}
-            </p>
+            <GuidedPointer label={OUTRO_CONTENT.prompt} direction="up" />
           </div>
         ) : (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            onClick={onContinue}
-            className="font-reel mt-2 cursor-pointer animate-pulse rounded-full border border-[var(--gold)] bg-[var(--bg-burgundy-deep)] px-7 py-3 text-xs tracking-[0.24em] text-[var(--gold)] uppercase shadow-lg transition-colors hover:bg-[var(--bg-burgundy)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
-          >
-            {OUTRO_CONTENT.continueButton}
-          </motion.button>
+          <div className="mt-2 flex flex-col items-center gap-3">
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              onClick={onContinue}
+              className="font-reel cursor-pointer rounded-full border border-[var(--lavender)] bg-[var(--bg-plum-deep)] px-7 py-3 text-xs tracking-[0.24em] text-[var(--lilac)] uppercase shadow-lg transition-colors hover:bg-[var(--bg-plum)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)]"
+            >
+              {OUTRO_CONTENT.continueButton}
+            </motion.button>
+            <GuidedPointer label="Next surprise" direction="up" />
+          </div>
         )}
       </div>
     </motion.section>

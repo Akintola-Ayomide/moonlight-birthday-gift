@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mic, Volume2, VolumeX } from "lucide-react";
 import { OUTRO_CONTENT } from "@/data/content";
+import { GuidedPointer } from "@/components/ui/GuidedPointer";
+import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 interface StageCakeProps {
   onComplete: () => void;
 }
 
-const CONFETTI_COLORS = ["#D8B465", "#C93B6B", "#F5EFE4", "#E8B4C8", "#8A1440"];
+const CONFETTI_COLORS = ["#A682E6", "#D8C6F7", "#D8B465", "#F5EFE4", "#3B185F"];
 
 export function StageCake({ onComplete }: StageCakeProps) {
   const [blownOut, setBlownOut] = useState(false);
@@ -19,29 +21,29 @@ export function StageCake({ onComplete }: StageCakeProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const micCleanupRef = useRef<(() => void) | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { setDucking } = useBackgroundAudio();
 
   useEffect(() => {
     const audio = audioRef.current;
+    setDucking("cake-song", true);
     if (audio) {
-      audio.volume = 0.4;
+      audio.volume = 0.42;
       audio.play().catch(() => {});
     }
     return () => {
       micCleanupRef.current?.();
       audio?.pause();
+      setDucking("cake-song", false);
     };
-  }, []);
+  }, [setDucking]);
 
   const triggerBlowOut = useCallback(() => {
     if (blownOut) return;
     setBlownOut(true);
     micCleanupRef.current?.();
-    window.setTimeout(() => setFlash(true), 280);
-    window.setTimeout(() => setFlash(false), 620);
-    window.setTimeout(
-      onComplete,
-      shouldReduceMotion ? 600 : 1900
-    );
+    window.setTimeout(() => setFlash(true), 320);
+    window.setTimeout(() => setFlash(false), 680);
+    window.setTimeout(onComplete, shouldReduceMotion ? 600 : 2100);
   }, [blownOut, onComplete, shouldReduceMotion]);
 
   const enableMicBlow = async () => {
@@ -84,15 +86,16 @@ export function StageCake({ onComplete }: StageCakeProps) {
       aria-label="Birthday cake and candle interaction"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      transition={{ duration: 0.7 }}
       className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[var(--bg-void)] px-6 py-12 text-center"
     >
-      {/* Spotlight beam */}
+      {/* Lavender spotlight beam */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/2 h-[120%] w-[520px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(216,180,101,0.22)_0%,transparent_70%)]"
+        className="pointer-events-none absolute -top-20 left-1/2 h-[120%] w-[520px] -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(166,130,230,0.22)_0%,transparent_70%)]"
       />
 
-      {/* Sound toggle */}
+      {/* Birthday song mute toggle (top-left so it never overlaps StageProgress) */}
       <button
         type="button"
         onClick={() => {
@@ -102,7 +105,7 @@ export function StageCake({ onComplete }: StageCakeProps) {
           setSongMuted(!songMuted);
         }}
         aria-label={songMuted ? "Unmute birthday melody" : "Mute birthday melody"}
-        className="absolute top-6 right-6 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/50 text-[var(--cream)] hover:border-[var(--gold)] hover:text-[var(--gold)]"
+        className="absolute top-4 left-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/50 text-[var(--cream)] hover:border-[var(--lavender)] hover:text-[var(--lilac)]"
       >
         {songMuted ? (
           <VolumeX className="h-4 w-4" />
@@ -113,19 +116,17 @@ export function StageCake({ onComplete }: StageCakeProps) {
 
       {/* Cake & Candle */}
       <motion.div
-        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 50 }}
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 46 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: "easeOut" }}
+        transition={{ duration: 1.0, ease: "easeOut" }}
         className="relative z-10 flex flex-col items-center"
       >
-        {/* Interactive Candle */}
         <button
           type="button"
           onClick={triggerBlowOut}
           aria-label="Blow out the birthday candle"
           className="group relative mb-1 flex cursor-pointer flex-col items-center focus:outline-none"
         >
-          {/* Flame */}
           <AnimatePresence>
             {!blownOut && (
               <motion.div
@@ -133,41 +134,36 @@ export function StageCake({ onComplete }: StageCakeProps) {
                 animate={
                   shouldReduceMotion
                     ? { opacity: 1 }
-                    : { scale: [1, 1.08, 0.96, 1], rotate: [-2, 2, -1, 0] }
+                    : { scale: [1, 1.07, 0.96, 1], rotate: [-2, 2, -1, 0] }
                 }
-                transition={{ duration: 0.9, repeat: Infinity }}
-                className="relative mb-0.5 h-9 w-5 rounded-full bg-gradient-to-t from-[#d97706] via-[#fbbf24] to-[#fef3c7] shadow-[0_0_26px_rgba(251,191,36,0.85)]"
+                transition={{ duration: 1.0, repeat: Infinity }}
+                className="relative mb-0.5 h-9 w-5 rounded-full bg-gradient-to-t from-[#d97706] via-[#fbbf24] to-[#fef3c7] shadow-[0_0_24px_rgba(251,191,36,0.8)]"
                 style={{ borderRadius: "50% 50% 50% 50% / 65% 65% 35% 35%" }}
               />
             )}
           </AnimatePresence>
 
-          {/* Wick & Candle body */}
-          <div className="h-2 w-0.5 bg-[#3a2c1e]" />
+          <div className="h-2 w-0.5 bg-[#3a2c44]" />
           <div className="h-14 w-3.5 rounded-t-sm border border-[var(--gold)]/60 bg-gradient-to-b from-[#f5efe4] to-[#d8b465] shadow-md" />
         </button>
 
-        {/* Black & Gold Two-Tier Cake */}
+        {/* Charcoal & Gold/Lilac Two-Tier Cake */}
         <svg
           width="240"
           height="150"
           viewBox="0 0 240 150"
           fill="none"
-          aria-label="Mercy's black and gold birthday cake"
+          aria-label="Odunayo's 23rd birthday cake"
           className="drop-shadow-[0_24px_50px_rgba(0,0,0,0.85)]"
         >
-          {/* Top Tier */}
           <rect x="65" y="14" width="110" height="46" rx="8" fill="#1C1920" stroke="#D8B465" strokeWidth="2" />
-          <path d="M65 26C78 36 90 22 104 30C118 38 130 22 144 30C158 38 166 26 175 26" stroke="#D8B465" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M65 26C78 36 90 22 104 30C118 38 130 22 144 30C158 38 166 26 175 26" stroke="#A682E6" strokeWidth="2.5" strokeLinecap="round" />
 
-          {/* Bottom Tier */}
           <rect x="35" y="60" width="170" height="62" rx="10" fill="#141217" stroke="#D8B465" strokeWidth="2" />
-          <path d="M35 74C52 84 68 70 86 78C104 86 122 70 140 78C158 86 176 72 205 74" stroke="#D8B465" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M35 74C52 84 68 70 86 78C104 86 122 70 140 78C158 86 176 72 205 74" stroke="#A682E6" strokeWidth="2.5" strokeLinecap="round" />
 
-          {/* Gold Plate */}
           <ellipse cx="120" cy="128" rx="105" ry="11" fill="#2A2218" stroke="#D8B465" strokeWidth="2" />
 
-          {/* Label */}
           <text
             x="120"
             y="103"
@@ -177,7 +173,7 @@ export function StageCake({ onComplete }: StageCakeProps) {
             fontStyle="italic"
             fontFamily="Georgia, serif"
           >
-            Mercy&apos;s cake
+            Moonlight · 23
           </text>
         </svg>
       </motion.div>
@@ -188,12 +184,16 @@ export function StageCake({ onComplete }: StageCakeProps) {
           {OUTRO_CONTENT.cakePrompt}
         </p>
 
+        {!blownOut && (
+          <GuidedPointer label="Tap candle or use mic" direction="up" />
+        )}
+
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={enableMicBlow}
             disabled={micActive || blownOut}
-            className="font-reel inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-[11px] tracking-[0.16em] text-[var(--cream)]/85 uppercase transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)] disabled:opacity-50"
+            className="font-reel inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-[11px] tracking-[0.16em] text-[var(--cream)]/85 uppercase transition-colors hover:border-[var(--lavender)] hover:text-[var(--lilac)] disabled:opacity-50"
           >
             <Mic className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{micActive ? "Listening — blow now" : "Use mic to blow"}</span>
@@ -203,7 +203,7 @@ export function StageCake({ onComplete }: StageCakeProps) {
             type="button"
             onClick={triggerBlowOut}
             disabled={blownOut}
-            className="font-reel cursor-pointer rounded-full border border-[var(--gold)]/60 bg-[var(--bg-burgundy-deep)] px-5 py-2 text-[11px] tracking-[0.18em] text-[var(--gold)] uppercase transition-colors hover:bg-[var(--bg-burgundy)]"
+            className="font-reel cursor-pointer rounded-full border border-[var(--lavender)]/60 bg-[var(--bg-plum-deep)] px-5 py-2 text-[11px] tracking-[0.18em] text-[var(--lilac)] uppercase transition-colors hover:bg-[var(--bg-plum)]"
           >
             {OUTRO_CONTENT.cakeFallbackBtn}
           </button>
@@ -219,12 +219,7 @@ export function StageCake({ onComplete }: StageCakeProps) {
           {Array.from({ length: 32 }).map((_, i) => (
             <motion.span
               key={i}
-              initial={{
-                x: "50vw",
-                y: "42vh",
-                scale: 0,
-                rotate: 0,
-              }}
+              initial={{ x: "50vw", y: "42vh", scale: 0, rotate: 0 }}
               animate={{
                 x: `${15 + ((i * 29) % 70)}vw`,
                 y: `${10 + ((i * 43) % 78)}vh`,
@@ -232,7 +227,7 @@ export function StageCake({ onComplete }: StageCakeProps) {
                 rotate: (i % 2 === 0 ? 1 : -1) * (120 + i * 18),
                 opacity: [1, 1, 0],
               }}
-              transition={{ duration: 1.5, ease: "easeOut" }}
+              transition={{ duration: 1.6, ease: "easeOut" }}
               className="absolute h-3 w-2 rounded-sm"
               style={{
                 backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
@@ -247,9 +242,9 @@ export function StageCake({ onComplete }: StageCakeProps) {
         {flash && (
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.75 }}
+            animate={{ opacity: 0.7 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
+            transition={{ duration: 0.3 }}
             className="pointer-events-none fixed inset-0 z-50 bg-white"
           />
         )}

@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ChevronUp, ChevronDown, Disc3 } from "lucide-react";
-import { HERO_CONTENT, HERO_VIDEO_URL, INTRO_CONTENT } from "@/data/content";
+import { ChevronUp, ChevronDown, Disc3, Heart } from "lucide-react";
+import { HERO_VIDEO_URL, INTRO_CONTENT } from "@/data/content";
+import { GuidedPointer } from "@/components/ui/GuidedPointer";
+import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 interface StageIntroRoomProps {
   onEnterMain: () => void;
@@ -11,37 +13,90 @@ interface StageIntroRoomProps {
 
 type RoomPhase =
   | "idle"
+  | "cd1-loading"
   | "cd1-playing"
   | "cd1-ejected"
+  | "cd2-loading"
   | "cd2-trailer"
-  | "cd2-preview"
+  | "cd2-video"
   | "zooming";
 
 export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
   const [phase, setPhase] = useState<RoomPhase>("idle");
   const [staticBurst, setStaticBurst] = useState(false);
+  const [visibleSentences, setVisibleSentences] = useState(0);
   const [scrolledBottom, setScrolledBottom] = useState(false);
   const messageBoxRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { setDucking } = useBackgroundAudio();
 
-  const triggerStatic = (ms = 320) => {
+  const triggerStatic = (ms = 300) => {
     setStaticBurst(true);
     window.setTimeout(() => setStaticBurst(false), ms);
   };
 
+  // Sentence-by-sentence movie-style reveal at comfortable human reading speed
+  useEffect(() => {
+    if (phase !== "cd1-playing") return;
+    setVisibleSentences(1);
+    setScrolledBottom(false);
+
+    let cancelled = false;
+    let timerId = 0;
+
+    const scheduleNext = (currentCount: number) => {
+      if (cancelled || currentCount >= INTRO_CONTENT.cd1Greeting.length) {
+        if (!cancelled) setScrolledBottom(true);
+        return;
+      }
+      const prevLine = INTRO_CONTENT.cd1Greeting[currentCount - 1] ?? "";
+      const wordCount = prevLine.trim().split(/\s+/).length;
+      const delayMs = Math.max(4500, Math.min(11000, wordCount * 360));
+
+      timerId = window.setTimeout(() => {
+        if (cancelled) return;
+        const nextCount = currentCount + 1;
+        setVisibleSentences(nextCount);
+        scheduleNext(nextCount);
+      }, delayMs);
+    };
+
+    scheduleNext(1);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [phase, shouldReduceMotion]);
+
+  // Smooth auto-scroll down as each new sentence appears
+  useEffect(() => {
+    if (phase !== "cd1-playing" || !messageBoxRef.current) return;
+    const el = messageBoxRef.current;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [visibleSentences, phase]);
+
+  // Pause background music while CD 2 video is playing
+  useEffect(() => {
+    const isVideoActive = phase === "cd2-video";
+    setDucking("intro-cd2-video", isVideoActive);
+    return () => setDucking("intro-cd2-video", false);
+  }, [phase, setDucking]);
+
   const handleCd1Click = () => {
     if (phase !== "idle") return;
-    triggerStatic(350);
-    setPhase("cd1-playing");
+    triggerStatic(300);
+    setPhase("cd1-loading");
+    window.setTimeout(() => setPhase("cd1-playing"), 5000);
   };
 
   const handleScrollRemote = (direction: "up" | "down") => {
     const el = messageBoxRef.current;
     if (!el) return;
-    const delta = direction === "down" ? 130 : -130;
+    const delta = direction === "down" ? 110 : -110;
     el.scrollBy({ top: delta, behavior: "smooth" });
     window.setTimeout(() => {
-      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 16) {
+      if (el.scrollTop + el.clientHeight >= el.scrollHeight - 20) {
         setScrolledBottom(true);
       }
     }, 260);
@@ -49,33 +104,37 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
 
   const handleEject = () => {
     if (phase !== "cd1-playing") return;
-    triggerStatic(280);
+    triggerStatic(260);
     setPhase("cd1-ejected");
+  };
+
+  const finishCd2 = () => {
+    if (phase === "zooming") return;
+    setDucking("intro-cd2-video", false);
+    setPhase("zooming");
+    window.setTimeout(
+      onEnterMain,
+      shouldReduceMotion ? 250 : 850
+    );
   };
 
   const handleCd2Click = () => {
     if (phase !== "cd1-ejected") return;
     triggerStatic(300);
-    setPhase("cd2-trailer");
+    setPhase("cd2-loading");
 
     window.setTimeout(() => {
-      triggerStatic(340);
-      setPhase("cd2-preview");
-    }, shouldReduceMotion ? 600 : 1800);
+      setPhase("cd2-trailer");
+    }, 5000);
 
     window.setTimeout(() => {
-      setPhase("zooming");
-    }, shouldReduceMotion ? 1200 : 4200);
-
-    window.setTimeout(() => {
-      onEnterMain();
-    }, shouldReduceMotion ? 1500 : 5000);
+      triggerStatic(300);
+      setPhase("cd2-video");
+    }, 8200);
   };
 
   const dvdTime =
-    phase === "cd1-playing" || phase === "cd2-trailer" || phase === "cd2-preview" || phase === "zooming"
-      ? "00:01"
-      : "00:00";
+    phase === "idle" || phase === "cd1-ejected" ? "00:00" : "00:01";
 
   const promptText =
     phase === "idle"
@@ -92,26 +151,24 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
       initial={{ opacity: 0 }}
       animate={{
         opacity: phase === "zooming" ? 0 : 1,
-        scale: phase === "zooming" ? (shouldReduceMotion ? 1 : 1.16) : 1,
+        scale: phase === "zooming" ? (shouldReduceMotion ? 1 : 1.08) : 1,
       }}
-      transition={{ duration: 0.7, ease: "easeInOut" }}
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_center,#1b171d_0%,#0a090b_78%)] px-4 py-8"
+      transition={{ duration: 0.75, ease: "easeInOut" }}
+      className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,#1d1429_0%,#0a090b_78%)] px-4 pt-12 pb-4 sm:py-8"
     >
-      <div className="relative flex w-full max-w-2xl flex-col items-center gap-5">
+      <div className="relative flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:gap-4">
         {/* Retro CRT Television */}
-        <div className="w-full max-w-[540px] rounded-2xl border border-white/10 bg-gradient-to-b from-[#232026] to-[#141217] p-4 shadow-[0_28px_70px_rgba(0,0,0,0.85)] sm:p-5">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-2 border-[#0d0c10] bg-[#070709] shadow-[inset_0_0_40px_rgba(0,0,0,0.95)]">
-            {/* Scanline texture */}
+        <div className="w-full max-w-[490px] rounded-2xl border border-white/10 bg-gradient-to-b from-[#232026] to-[#141217] p-3 shadow-[0_24px_65px_rgba(0,0,0,0.88)] sm:p-4">
+          <div className="relative aspect-[16/10] max-h-[38dvh] w-full overflow-hidden rounded-xl border-2 border-[#0d0c10] bg-[#07050b] shadow-[inset_0_0_40px_rgba(0,0,0,0.95)] sm:max-h-[44dvh]">
             <div className="crt-scanlines absolute inset-0 z-20" />
 
-            {/* Static flicker */}
             <AnimatePresence>
               {staticBurst && (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 0.85 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 z-30 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.16)_0px,rgba(0,0,0,0.4)_2px,rgba(216,180,101,0.12)_4px)]"
+                  className="absolute inset-0 z-30 bg-[repeating-linear-gradient(0deg,rgba(255,255,255,0.14)_0px,rgba(0,0,0,0.45)_2px,rgba(166,130,230,0.16)_4px)]"
                 />
               )}
             </AnimatePresence>
@@ -119,28 +176,61 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
             {/* Idle / Ejected: NO SIGNAL */}
             {(phase === "idle" || phase === "cd1-ejected") && (
               <div className="flex h-full w-full flex-col items-center justify-center">
-                <span className="font-reel text-sm tracking-[0.36em] text-[var(--cream)]/45 uppercase sm:text-base">
+                <span className="font-reel text-xs tracking-[0.36em] text-[var(--cream)]/45 uppercase sm:text-sm">
                   NO SIGNAL
                 </span>
               </div>
             )}
 
-            {/* CD 1 Greeting Message */}
+            {/* Love Loading Animation */}
+            {(phase === "cd1-loading" || phase === "cd2-loading") && (
+              <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-3 bg-[#08060d]">
+                <motion.div
+                  animate={
+                    shouldReduceMotion
+                      ? undefined
+                      : { scale: [1, 1.24, 1, 1.18, 1] }
+                  }
+                  transition={{ duration: 1.2, repeat: Infinity }}
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--lavender)]/40 bg-[var(--bg-plum-deep)] text-[var(--lilac)] shadow-[0_0_24px_rgba(166,130,230,0.35)]"
+                >
+                  <Heart className="h-6 w-6 fill-current" aria-hidden="true" />
+                </motion.div>
+                <p className="font-reel text-[10px] tracking-[0.28em] text-[var(--lilac)] uppercase">
+                  Loading with love...
+                </p>
+              </div>
+            )}
+
+            {/* CD 1 Sentence-by-Sentence Movie Reveal */}
             {phase === "cd1-playing" && (
               <div
                 ref={messageBoxRef}
                 onScroll={(e) => {
                   const el = e.currentTarget;
-                  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 16) {
+                  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 20) {
                     setScrolledBottom(true);
                   }
                 }}
-                className="thin-scroll relative z-10 h-full w-full overflow-y-auto px-6 py-6 sm:px-9 sm:py-8"
+                className="thin-scroll relative z-10 h-full w-full overflow-y-auto px-5 py-5 sm:px-8 sm:py-7"
               >
-                <div className="space-y-3.5 font-editorial text-base leading-relaxed italic text-[var(--rose-soft)] sm:text-lg">
-                  {INTRO_CONTENT.cd1Greeting.map((line, idx) => (
-                    <p key={idx}>{line}</p>
-                  ))}
+                <div className="space-y-4 font-editorial text-sm leading-relaxed italic text-[var(--lilac)] sm:text-base md:text-lg">
+                  {INTRO_CONTENT.cd1Greeting
+                    .slice(0, visibleSentences)
+                    .map((line, idx) => (
+                      <motion.p
+                        key={idx}
+                        initial={
+                          shouldReduceMotion
+                            ? { opacity: 1 }
+                            : { opacity: 0, y: 10 }
+                        }
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.75, ease: "easeOut" }}
+                      >
+                        {line}
+                      </motion.p>
+                    ))}
                 </div>
               </div>
             )}
@@ -151,58 +241,55 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                 <motion.p
                   initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="font-editorial text-2xl italic text-[var(--gold)] sm:text-3xl"
+                  transition={{ duration: 0.6 }}
+                  className="font-editorial text-xl italic text-[var(--gold)] sm:text-2xl"
                 >
                   {INTRO_CONTENT.cd2TrailerTitle}
                 </motion.p>
               </div>
             )}
 
-            {/* CD 2 Mini Hero Preview */}
-            {(phase === "cd2-preview" || phase === "zooming") && (
-              <div className="relative z-10 flex h-full w-full items-center justify-center overflow-hidden">
+            {/* CD 2 Video Playback — plays until finished */}
+            {(phase === "cd2-video" || phase === "zooming") && (
+              <div className="relative z-10 flex h-full w-full items-center justify-center bg-black">
                 <video
                   src={HERO_VIDEO_URL}
                   autoPlay
-                  muted
-                  loop
                   playsInline
-                  className="absolute inset-0 h-full w-full object-cover opacity-55"
+                  controls
+                  onEnded={finishCd2}
+                  onError={finishCd2}
+                  className="h-full w-full object-contain"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/70" />
-                <div className="relative z-10 px-6 text-center">
-                  <p className="font-reel text-[10px] tracking-[0.34em] text-[var(--gold)] uppercase">
-                    {HERO_CONTENT.eyebrow}
-                  </p>
-                  <h2 className="font-cinema mt-1 text-3xl font-bold tracking-[0.14em] text-[var(--cream)] sm:text-4xl">
-                    {HERO_CONTENT.title}
-                  </h2>
-                  <p className="font-editorial mt-2 max-w-sm text-xs italic text-[var(--cream-warm)]/90 sm:text-sm">
-                    {HERO_CONTENT.tagline}
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={finishCd2}
+                  className="font-reel absolute right-2.5 bottom-2.5 z-20 cursor-pointer rounded-full border border-white/20 bg-black/70 px-3 py-1 text-[9px] tracking-[0.18em] text-[var(--cream)]/85 uppercase backdrop-blur-sm hover:border-[var(--lavender)] hover:text-[var(--lilac)]"
+                >
+                  Continue →
+                </button>
               </div>
             )}
           </div>
 
           {/* TV Bezel Brand Plate & LED */}
-          <div className="mt-3 flex items-center justify-between px-1">
-            <span className="font-reel text-[10px] tracking-[0.3em] text-[var(--gold)]/80 uppercase">
-              SOFTSITES
+          <div className="mt-2.5 flex items-center justify-between px-1">
+            <span className="font-reel text-[10px] tracking-[0.3em] text-[var(--gold)]/85 uppercase">
+              {INTRO_CONTENT.brandName}
             </span>
             <span
               className={`h-2 w-2 rounded-full transition-colors ${
                 phase === "idle" || phase === "cd1-ejected"
                   ? "bg-white/15"
-                  : "bg-[var(--gold)] shadow-[0_0_8px_rgba(216,180,101,0.75)]"
+                  : "bg-[var(--lavender)] shadow-[0_0_8px_rgba(166,130,230,0.75)]"
               }`}
             />
           </div>
         </div>
 
         {/* Retro DVD Player */}
-        <div className="flex w-full max-w-[440px] items-center justify-between rounded-xl border border-white/10 bg-[#18161c] px-5 py-3 shadow-xl">
-          <div className="flex items-center gap-3">
+        <div className="flex w-full max-w-[400px] items-center justify-between rounded-xl border border-white/10 bg-[#18161c] px-4 py-2.5 shadow-xl">
+          <div className="flex items-center gap-2.5">
             <Disc3
               className={`h-4 w-4 text-[var(--gold)] ${
                 dvdTime === "00:01" ? "animate-spin" : "opacity-40"
@@ -210,14 +297,14 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               aria-hidden="true"
             />
             <span className="font-reel text-[10px] tracking-[0.26em] text-[var(--cream)]/70 uppercase">
-              SOFTSITES
+              {INTRO_CONTENT.brandName}
             </span>
           </div>
-          <div className="h-1.5 w-28 rounded-full bg-black/80 shadow-inner sm:w-36" />
-          <div className="rounded border border-white/10 bg-black/90 px-2.5 py-1">
+          <div className="h-1.5 w-24 rounded-full bg-black/80 shadow-inner sm:w-32" />
+          <div className="rounded border border-white/10 bg-black/90 px-2 py-0.5">
             <span
-              className={`font-reel text-xs tracking-widest ${
-                dvdTime === "00:01" ? "text-[var(--rose-soft)]" : "text-white/35"
+              className={`font-reel text-[11px] tracking-widest ${
+                dvdTime === "00:01" ? "text-[var(--lilac)]" : "text-white/35"
               }`}
             >
               {dvdTime}
@@ -226,94 +313,105 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
         </div>
 
         {/* CD Rack */}
-        <div className="flex flex-col items-center gap-3 pt-1">
-          <p className="font-reel text-[11px] tracking-[0.28em] text-[var(--gold)]/85 uppercase">
+        <div className="flex flex-col items-center gap-2">
+          <p className="font-reel text-[10px] tracking-[0.28em] text-[var(--gold)]/85 uppercase">
             {phase === "cd1-ejected"
               ? INTRO_CONTENT.rackLabelCd2
               : INTRO_CONTENT.rackLabelInitial}
           </p>
 
-          <div className="flex items-center gap-6">
-            {/* CD 1 */}
+          <div className="flex items-center gap-5">
             <AnimatePresence>
-              {phase !== "cd1-playing" && (
+              {phase !== "cd1-playing" && phase !== "cd1-loading" && (
                 <motion.button
                   key="cd1"
                   type="button"
                   onClick={handleCd1Click}
                   disabled={phase !== "idle"}
                   initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{
-                    opacity: phase === "idle" ? 1 : 0.35,
-                    scale: 1,
-                  }}
-                  exit={{ opacity: 0, y: -24, scale: 0.7 }}
+                  animate={{ opacity: phase === "idle" ? 1 : 0.35, scale: 1 }}
+                  exit={{ opacity: 0, y: -20, scale: 0.7 }}
                   whileHover={phase === "idle" ? { scale: 1.06 } : undefined}
                   aria-label="Play CD 1"
-                  className={`group relative flex h-20 w-20 flex-col items-center justify-center rounded-full border border-white/15 cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
+                  className={`group relative flex h-16 w-16 flex-col items-center justify-center rounded-full border border-white/15 cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[72px] sm:w-[72px] ${
                     phase === "idle"
-                      ? "cursor-pointer hover:border-[var(--gold)]"
+                      ? "cursor-pointer hover:border-[var(--lavender)]"
                       : "cursor-not-allowed grayscale"
                   }`}
                 >
-                  <span className="h-5 w-5 rounded-full border border-white/30 bg-[#0d0c10]" />
-                  <span className="font-reel mt-1 rounded bg-black/75 px-1.5 py-0.5 text-[9px] tracking-widest text-[var(--cream)]">
+                  <span className="h-4 w-4 rounded-full border border-white/30 bg-[#0d0c10]" />
+                  <span className="font-reel mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] tracking-widest text-[var(--cream)]">
                     CD 1
                   </span>
                 </motion.button>
               )}
             </AnimatePresence>
 
-            {/* CD 2 */}
             <motion.button
               type="button"
               onClick={handleCd2Click}
               disabled={phase !== "cd1-ejected"}
               animate={
                 phase === "cd1-ejected" && !shouldReduceMotion
-                  ? { scale: [1, 1.06, 1] }
+                  ? { scale: [1, 1.05, 1] }
                   : { scale: 1 }
               }
-              transition={{ duration: 1.6, repeat: Infinity }}
+              transition={{ duration: 1.8, repeat: Infinity }}
               aria-label="Play CD 2"
-              className={`relative flex h-20 w-20 flex-col items-center justify-center rounded-full border cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${
+              className={`relative flex h-16 w-16 flex-col items-center justify-center rounded-full border cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[72px] sm:w-[72px] ${
                 phase === "cd1-ejected"
-                  ? "cursor-pointer border-[var(--gold)] shadow-[0_0_22px_rgba(216,180,101,0.35)]"
+                  ? "cursor-pointer border-[var(--lavender)] shadow-[0_0_20px_rgba(166,130,230,0.35)]"
                   : "cursor-not-allowed border-white/10 opacity-35 grayscale"
               }`}
             >
-              <span className="h-5 w-5 rounded-full border border-white/30 bg-[#0d0c10]" />
-              <span className="font-reel mt-1 rounded bg-black/75 px-1.5 py-0.5 text-[9px] tracking-widest text-[var(--cream)]">
+              <span className="h-4 w-4 rounded-full border border-white/30 bg-[#0d0c10]" />
+              <span className="font-reel mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] tracking-widest text-[var(--cream)]">
                 CD 2
               </span>
             </motion.button>
           </div>
         </div>
 
-        {/* Prompt */}
+        {/* Context-aware Guided Pointer (auto-hides) */}
+        <AnimatePresence mode="wait">
+          {phase === "idle" && (
+            <GuidedPointer key="gp-cd1" label="Choose CD 1" direction="up" />
+          )}
+          {phase === "cd1-playing" && (
+            <GuidedPointer
+              key="gp-remote"
+              label={scrolledBottom ? "Press Eject on remote" : "Scroll or eject when ready"}
+              direction="right"
+            />
+          )}
+          {phase === "cd1-ejected" && (
+            <GuidedPointer key="gp-cd2" label="Choose CD 2" direction="up" />
+          )}
+        </AnimatePresence>
+
         {promptText && (
-          <p className="font-reel text-center text-[11px] tracking-[0.22em] text-[var(--cream)]/70 uppercase">
+          <p className="font-reel text-center text-[10px] tracking-[0.22em] text-[var(--cream)]/65 uppercase">
             {promptText}
           </p>
         )}
 
-        {/* Floating SOFTSITES Remote when CD 1 is playing */}
+        {/* Floating AYOTHEGA Remote when CD 1 is playing */}
         <AnimatePresence>
           {phase === "cd1-playing" && (
             <motion.div
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 24 }}
-              className="fixed right-4 bottom-6 z-50 flex flex-col items-center gap-2 rounded-2xl border border-white/15 bg-[#1b181f]/95 p-3 shadow-2xl backdrop-blur-md sm:right-8 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+              className="fixed right-3 bottom-4 z-50 flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-[#1b181f]/95 p-2.5 shadow-2xl backdrop-blur-md sm:right-8 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:p-3"
             >
               <span className="font-reel text-[8px] tracking-[0.22em] text-[var(--gold)] uppercase">
-                SOFTSITES
+                {INTRO_CONTENT.brandName}
               </span>
               <button
                 type="button"
                 onClick={() => handleScrollRemote("up")}
                 aria-label="Scroll up"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-black/50 text-[var(--cream)] transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-black/50 text-[var(--cream)] transition-colors hover:border-[var(--lavender)] hover:text-[var(--lilac)]"
               >
                 <ChevronUp className="h-4 w-4" />
               </button>
@@ -321,7 +419,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                 type="button"
                 onClick={() => handleScrollRemote("down")}
                 aria-label="Scroll down"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-black/50 text-[var(--cream)] transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-black/50 text-[var(--cream)] transition-colors hover:border-[var(--lavender)] hover:text-[var(--lilac)]"
               >
                 <ChevronDown className="h-4 w-4" />
               </button>
@@ -329,10 +427,10 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                 type="button"
                 onClick={handleEject}
                 aria-label="Eject CD 1"
-                className={`mt-1 flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border transition-all ${
+                className={`mt-0.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border transition-all ${
                   scrolledBottom
-                    ? "animate-pulse border-[var(--gold)] bg-[var(--bg-burgundy)] text-[var(--gold)]"
-                    : "border-white/10 bg-black/50 text-[var(--rose-soft)] hover:border-[var(--rose-soft)]"
+                    ? "animate-pulse border-[var(--lavender)] bg-[var(--bg-plum)] text-[var(--lilac)]"
+                    : "border-white/10 bg-black/50 text-[var(--lilac)] hover:border-[var(--lavender)]"
                 }`}
               >
                 <svg

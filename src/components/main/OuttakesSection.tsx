@@ -4,25 +4,27 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { OUTTAKES_CONTENT } from "@/data/content";
+import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 export function OuttakesSection() {
   const [activeTakeId, setActiveTakeId] = useState<number | null>(null);
   const [progress, setProgress] = useState<Record<number, number>>({});
   const audioRefs = useRef<Record<number, HTMLAudioElement | null>>({});
   const shouldReduceMotion = useReducedMotion();
+  const { setDucking } = useBackgroundAudio();
 
   useEffect(() => {
     const refs = audioRefs.current;
     return () => {
       Object.values(refs).forEach((el) => el?.pause());
+      setDucking("outtakes", false);
     };
-  }, []);
+  }, [setDucking]);
 
   const toggleTake = async (id: number) => {
     const target = audioRefs.current[id];
     if (!target) return;
 
-    // Pause any other playing outtake
     Object.entries(audioRefs.current).forEach(([key, audio]) => {
       if (Number(key) !== id && audio && !audio.paused) {
         audio.pause();
@@ -33,12 +35,15 @@ export function OuttakesSection() {
     if (activeTakeId === id && !target.paused) {
       target.pause();
       setActiveTakeId(null);
+      setDucking("outtakes", false);
     } else {
       try {
         await target.play();
         setActiveTakeId(id);
+        setDucking("outtakes", true);
       } catch {
         setActiveTakeId(null);
+        setDucking("outtakes", false);
       }
     }
   };
@@ -49,17 +54,16 @@ export function OuttakesSection() {
       aria-label="Outtake clips"
       className="mx-auto max-w-4xl px-4 py-20 sm:px-6 sm:py-28"
     >
-      <div className="rounded-2xl border border-[var(--gold)]/25 bg-[#131116] p-6 shadow-[0_24px_65px_rgba(0,0,0,0.75)] sm:p-10">
+      <div className="rounded-2xl border border-[var(--lavender)]/25 bg-[#120d1b] p-6 shadow-[0_24px_65px_rgba(0,0,0,0.75)] sm:p-10">
         <div className="text-center">
           <h2 className="font-cinema text-2xl tracking-[0.14em] text-[var(--cream)] sm:text-3xl">
             {OUTTAKES_CONTENT.title}
           </h2>
-          <p className="font-reel mt-2 text-xs tracking-[0.22em] text-[var(--rose-soft)]/80 uppercase">
+          <p className="font-reel mt-2 text-xs tracking-[0.2em] text-[var(--lilac)]/80 uppercase">
             {OUTTAKES_CONTENT.eyebrow}
           </p>
         </div>
 
-        {/* Filmstrip of 3 Takes */}
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {OUTTAKES_CONTENT.takes.map((take) => {
             const isPlaying = activeTakeId === take.id;
@@ -70,18 +74,17 @@ export function OuttakesSection() {
                 key={take.id}
                 className={`rounded-xl border p-4 transition-colors ${
                   isPlaying
-                    ? "border-[var(--gold)] bg-[var(--bg-burgundy-deep)]/65"
-                    : "border-white/10 bg-[#1a171e]"
+                    ? "border-[var(--lavender)] bg-[var(--bg-plum-deep)]/85"
+                    : "border-white/10 bg-[#181126]"
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggleTake(take.id)}
                   aria-label={`${isPlaying ? "Pause" : "Play"} ${take.title}`}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)]"
                 >
                   <div className="flex items-center gap-3">
-                    {/* Spinning Reel Icon */}
                     <motion.div
                       animate={
                         isPlaying && !shouldReduceMotion
@@ -93,7 +96,7 @@ export function OuttakesSection() {
                           ? { duration: 2.2, repeat: Infinity, ease: "linear" }
                           : { duration: 0.25 }
                       }
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)]/50 bg-[#0d0c10] text-[var(--gold)]"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--lavender)]/50 bg-[#0c0814] text-[var(--lilac)]"
                     >
                       {isPlaying ? (
                         <Pause className="h-4 w-4" />
@@ -127,19 +130,22 @@ export function OuttakesSection() {
                           repeat: Infinity,
                           delay: barIdx * 0.1,
                         }}
-                        className="w-1 rounded-full bg-[var(--gold)]"
+                        className="w-1 rounded-full bg-[var(--lavender)]"
                       />
                     ))}
                   </div>
                 </button>
 
-                {/* Progress bar */}
                 <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full bg-[var(--gold)] transition-all duration-150"
+                    className="h-full bg-[var(--lavender)] transition-all duration-150"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
+
+                <p className="font-reel mt-2 text-[9px] text-[var(--cream)]/40">
+                  {take.note}
+                </p>
 
                 <audio
                   ref={(el) => {
@@ -155,6 +161,7 @@ export function OuttakesSection() {
                   }}
                   onEnded={() => {
                     setActiveTakeId(null);
+                    setDucking("outtakes", false);
                     setProgress((prev) => ({ ...prev, [take.id]: 0 }));
                   }}
                 />
@@ -162,10 +169,6 @@ export function OuttakesSection() {
             );
           })}
         </div>
-
-        <p className="font-reel mt-6 text-center text-[10px] text-[var(--cream)]/40">
-          Demo audio clips active — replace public/media/audio/outtake-1..3.wav with actual outtakes
-        </p>
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ function SprocketColumn({ side }: { side: "left" | "right" }) {
   return (
     <div
       aria-hidden="true"
-      className={`hidden w-9 shrink-0 flex-col items-center justify-between border-[var(--gold)]/15 bg-[#0e0d10] py-6 sm:flex ${
+      className={`hidden w-9 shrink-0 flex-col items-center justify-between border-[var(--lavender)]/15 bg-[#0e0916] py-6 sm:flex ${
         side === "left" ? "border-r" : "border-l"
       }`}
     >
@@ -27,15 +27,15 @@ export function LetterSection() {
   return (
     <section
       id="letter"
-      aria-label="Personal letter from Ayo"
+      aria-label="Personal letter for Odunayo"
       className="relative mx-auto max-w-4xl px-4 py-24 sm:px-6 sm:py-32"
     >
       <motion.div
         initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.7 }}
-        className="flex overflow-hidden rounded-2xl border border-[var(--gold)]/25 bg-[#131116] shadow-[0_30px_80px_rgba(0,0,0,0.75)]"
+        transition={{ duration: 0.85, ease: "easeOut" }}
+        className="flex overflow-hidden rounded-2xl border border-[var(--lavender)]/25 bg-[#120d1b] shadow-[0_30px_80px_rgba(0,0,0,0.75)]"
       >
         <SprocketColumn side="left" />
 
@@ -44,11 +44,15 @@ export function LetterSection() {
             {LETTER_CONTENT.reelLabel}
           </p>
 
-          <h2 className="font-editorial mt-5 text-3xl italic text-[var(--cream)] sm:text-4xl">
-            {LETTER_CONTENT.greeting}
+          <h2 className="font-editorial mt-4 text-3xl font-semibold text-[var(--cream)] sm:text-4xl">
+            {LETTER_CONTENT.heading}
           </h2>
 
-          <div className="mt-8 space-y-6 text-[15px] leading-[1.85] text-[var(--cream-warm)]/90 sm:text-base sm:leading-[1.9]">
+          <p className="font-editorial mt-6 text-2xl italic text-[var(--lilac)]">
+            {LETTER_CONTENT.greeting}
+          </p>
+
+          <div className="mt-7 space-y-6 text-[15px] leading-[1.85] text-[var(--cream-warm)]/92 sm:text-base sm:leading-[1.9]">
             {LETTER_CONTENT.paragraphs.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
@@ -57,12 +61,6 @@ export function LetterSection() {
           <p className="font-editorial mt-10 text-2xl font-semibold tracking-wider text-[var(--gold)]">
             {LETTER_CONTENT.signature}
           </p>
-
-          <div className="mt-8 border-t border-dashed border-[var(--gold)]/30 pt-6">
-            <p className="font-reel text-xs leading-relaxed italic text-[var(--rose-soft)]/85 sm:text-[13px]">
-              {LETTER_CONTENT.postscript}
-            </p>
-          </div>
         </div>
 
         <SprocketColumn side="right" />

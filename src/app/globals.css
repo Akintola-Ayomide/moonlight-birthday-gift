@@ -4,14 +4,18 @@
   --bg-void: #0a090b;
   --bg-charcoal: #141316;
   --bg-charcoal-soft: #1d1b20;
-  --bg-burgundy: #3b0d1b;
-  --bg-burgundy-deep: #220710;
+  --bg-plum: #3b185f;
+  --bg-plum-deep: #210d36;
   --gold: #d8b465;
   --gold-muted: #9e7f3f;
+  --lavender: #a682e6;
+  --lilac: #d8c6f7;
   --cream: #f5efe4;
   --cream-warm: #e8dcc8;
-  --rose: #c93b6b;
-  --rose-soft: #e8b4c8;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --font-display: "Cinzel", Georgia, serif;
 }
 
 @layer base {
@@ -32,7 +36,7 @@
   }
 
   ::selection {
-    background: rgba(216, 180, 101, 0.28);
+    background: rgba(166, 130, 230, 0.28);
     color: var(--cream);
   }
 }
@@ -51,34 +55,33 @@
 
 /* Subtle 35mm film grain overlay */
 .film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
   pointer-events: none;
 }
 
-/* CRT scanlines & vignette */
+/* CRT scanlines */
 .crt-scanlines {
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(255, 255, 255, 0.03) 1px,
-      transparent 1px,
-      transparent 3px
-    );
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
   pointer-events: none;
 }
 
-/* Velvet curtain pleat texture */
+/* Deep plum velvet curtain pleats */
 .velvet-curtain {
   background: repeating-linear-gradient(
     90deg,
-    #19080f 0px,
-    #2e0d19 18px,
-    #451224 34px,
-    #250a14 52px,
-    #12050a 66px
+    #12081c 0px,
+    #25103a 18px,
+    #391959 34px,
+    #1d0c2e 52px,
+    #0c0514 66px
   );
-  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.78);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.8);
 }
 
 /* Iridescent CD disc surface */
@@ -89,7 +92,7 @@
     #524d5c 35deg,
     #b89c6a 68deg,
     #3d3845 108deg,
-    #8c4a64 152deg,
+    #7f5ab5 152deg,
     #2a2730 198deg,
     #a88a55 245deg,
     #3f3a47 290deg,
@@ -97,15 +100,15 @@
   );
 }
 
-/* Vintage paper texture for letter & cards */
+/* Vintage archival paper for message cards */
 .archival-paper {
   background-color: #f6efe2;
   background-image:
-    radial-gradient(at 20% 15%, rgba(216, 180, 101, 0.09) 0, transparent 55%),
-    radial-gradient(at 85% 85%, rgba(74, 14, 32, 0.06) 0, transparent 55%);
+    radial-gradient(at 20% 15%, rgba(216, 180, 101, 0.1) 0, transparent 55%),
+    radial-gradient(at 85% 85%, rgba(59, 24, 95, 0.07) 0, transparent 55%);
 }
 
-/* Custom thin scrollbar for CRT message & modals */
+/* Custom thin scrollbar */
 .thin-scroll::-webkit-scrollbar {
   width: 5px;
 }
@@ -113,7 +116,7 @@
   background: rgba(255, 255, 255, 0.04);
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(216, 180, 101, 0.45);
+  background: rgba(166, 130, 230, 0.45);
   border-radius: 9999px;
 }
 
