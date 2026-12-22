@@ -54,7 +54,13 @@ export function OuttakesSection() {
       aria-label="Outtake clips"
       className="mx-auto max-w-4xl px-4 py-20 sm:px-6 sm:py-28"
     >
-      <div className="rounded-2xl border border-[var(--lavender)]/25 bg-[#120d1b] p-6 shadow-[0_24px_65px_rgba(0,0,0,0.75)] sm:p-10">
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.75, ease: "easeOut" }}
+        className="rounded-2xl border border-[var(--lavender)]/25 bg-[#120d1b] p-6 shadow-[0_24px_65px_rgba(0,0,0,0.75)] sm:p-10"
+      >
         <div className="text-center">
           <h2 className="font-cinema text-2xl tracking-[0.14em] text-[var(--cream)] sm:text-3xl">
             {OUTTAKES_CONTENT.title}
@@ -169,7 +175,7 @@ export function OuttakesSection() {
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

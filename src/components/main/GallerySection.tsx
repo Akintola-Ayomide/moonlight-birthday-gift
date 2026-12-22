@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronLeft,
@@ -12,31 +12,19 @@ import {
 } from "lucide-react";
 import { INTRO_CONTENT, MEMORIES_GALLERY, type MemoryItem } from "@/data/content";
 import { GuidedPointer } from "@/components/ui/GuidedPointer";
-import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 export function GallerySection() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [staticFlicker, setStaticFlicker] = useState(false);
   const [muted, setMuted] = useState(true);
-  const [videoPlaying, setVideoPlaying] = useState(false);
   const [mediaError, setMediaError] = useState(false);
-  const { setDucking } = useBackgroundAudio();
 
   const activeMemory: MemoryItem | null =
     activeIndex !== null ? MEMORIES_GALLERY[activeIndex] : null;
 
-  // Pause background music when a CD video plays; resume when paused/finished/switched to image
-  useEffect(() => {
-    const shouldPauseBg = activeMemory?.type === "video" && videoPlaying;
-    setDucking("gallery-video", Boolean(shouldPauseBg));
-    return () => setDucking("gallery-video", false);
-  }, [activeMemory, videoPlaying, setDucking]);
-
   const selectMemory = (index: number) => {
-    const nextItem = MEMORIES_GALLERY[index];
     setMediaError(false);
     setMuted(true); // Muted by default on every CD video
-    setVideoPlaying(nextItem.type === "video");
     setStaticFlicker(true);
     window.setTimeout(() => setStaticFlicker(false), 260);
     setActiveIndex(index);
@@ -119,13 +107,7 @@ export function GallerySection() {
                     muted={muted}
                     playsInline
                     controls
-                    onPlay={() => setVideoPlaying(true)}
-                    onPause={() => setVideoPlaying(false)}
-                    onEnded={() => setVideoPlaying(false)}
-                    onError={() => {
-                      setMediaError(true);
-                      setVideoPlaying(false);
-                    }}
+                    onError={() => setMediaError(true)}
                     className="h-full w-full object-contain"
                   />
                 </div>
@@ -232,14 +214,24 @@ export function GallerySection() {
               onClick={() => selectMemory(idx)}
               aria-label={`Load memory ${item.id}`}
               aria-pressed={isActive}
-              className={`group relative mx-auto flex h-16 w-16 cursor-pointer flex-col items-center justify-center rounded-full border cd-disc transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[70px] sm:w-[70px] ${
+              className={`group relative mx-auto flex h-16 w-16 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-full border cd-disc transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[70px] sm:w-[70px] ${
                 isActive
                   ? "scale-105 border-[var(--lavender)] shadow-[0_0_20px_rgba(166,130,230,0.45)]"
                   : "border-white/15 opacity-85 hover:scale-105 hover:border-[var(--lavender)]/70 hover:opacity-100"
               }`}
             >
-              <span className="h-4 w-4 rounded-full border border-white/30 bg-[#0b0a0d]" />
-              <span className="font-reel mt-1 flex items-center gap-0.5 rounded bg-black/80 px-1.5 py-0.5 text-[9px] text-[var(--cream)]">
+              {item.type === "image" && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={item.src}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 transition-opacity group-hover:opacity-55"
+                />
+              )}
+              <span className="relative z-10 h-4 w-4 rounded-full border border-white/35 bg-[#0b0a0d]" />
+              <span className="font-reel relative z-10 mt-1 flex items-center gap-0.5 rounded bg-black/80 px-1.5 py-0.5 text-[9px] text-[var(--cream)]">
                 {item.type === "video" ? (
                   <Film className="h-2.5 w-2.5 text-[var(--lilac)]" />
                 ) : (

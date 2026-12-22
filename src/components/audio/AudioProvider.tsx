@@ -22,7 +22,7 @@ interface AudioContextValue {
 
 const BgAudioContext = createContext<AudioContextValue | null>(null);
 
-const BASE_VOLUME = 0.36;
+const BASE_VOLUME = 0.16;
 
 export function AudioProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null);

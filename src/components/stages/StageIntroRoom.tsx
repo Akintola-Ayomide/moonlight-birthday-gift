@@ -5,7 +5,6 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronUp, ChevronDown, Disc3, Heart } from "lucide-react";
 import { HERO_VIDEO_URL, INTRO_CONTENT } from "@/data/content";
 import { GuidedPointer } from "@/components/ui/GuidedPointer";
-import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 interface StageIntroRoomProps {
   onEnterMain: () => void;
@@ -28,7 +27,6 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
   const [scrolledBottom, setScrolledBottom] = useState(false);
   const messageBoxRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
-  const { setDucking } = useBackgroundAudio();
 
   const triggerStatic = (ms = 300) => {
     setStaticBurst(true);
@@ -76,12 +74,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [visibleSentences, phase]);
 
-  // Pause background music while CD 2 video is playing
-  useEffect(() => {
-    const isVideoActive = phase === "cd2-video";
-    setDucking("intro-cd2-video", isVideoActive);
-    return () => setDucking("intro-cd2-video", false);
-  }, [phase, setDucking]);
+  // Keep background music playing softly during CD 2 video (do not stop it)
 
   const handleCd1Click = () => {
     if (phase !== "idle") return;
@@ -110,7 +103,6 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
 
   const finishCd2 = () => {
     if (phase === "zooming") return;
-    setDucking("intro-cd2-video", false);
     setPhase("zooming");
     window.setTimeout(
       onEnterMain,
@@ -287,8 +279,8 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
           </div>
         </div>
 
-        {/* Retro DVD Player */}
-        <div className="flex w-full max-w-[400px] items-center justify-between rounded-xl border border-white/10 bg-[#18161c] px-4 py-2.5 shadow-xl">
+        {/* Retro DVD Player with Motorized Tray */}
+        <div className="relative flex w-full max-w-[400px] items-center justify-between rounded-xl border border-white/10 bg-[#18161c] px-4 py-2.5 shadow-xl">
           <div className="flex items-center gap-2.5">
             <Disc3
               className={`h-4 w-4 text-[var(--gold)] ${
@@ -300,7 +292,21 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               {INTRO_CONTENT.brandName}
             </span>
           </div>
-          <div className="h-1.5 w-24 rounded-full bg-black/80 shadow-inner sm:w-32" />
+          <div className="relative flex flex-col items-center">
+            <div className="h-1.5 w-24 rounded-full bg-black/85 shadow-inner sm:w-32" />
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                scaleY:
+                  phase === "cd1-loading" || phase === "cd2-loading" ? 1 : 0,
+                opacity:
+                  phase === "cd1-loading" || phase === "cd2-loading" ? 1 : 0,
+              }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+              style={{ transformOrigin: "top center" }}
+              className="mt-0.5 h-1.5 w-20 rounded-b border-x border-b border-[var(--lavender)]/40 bg-[#2a2238] sm:w-28"
+            />
+          </div>
           <div className="rounded border border-white/10 bg-black/90 px-2 py-0.5">
             <span
               className={`font-reel text-[11px] tracking-widest ${

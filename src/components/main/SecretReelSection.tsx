@@ -38,7 +38,13 @@ export function SecretReelSection() {
       </p>
 
       {/* Wax-Sealed Envelope */}
-      <div className="mt-10 flex flex-col items-center gap-4">
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.75, ease: "easeOut" }}
+        className="mt-10 flex flex-col items-center gap-4"
+      >
         <button
           type="button"
           onClick={handleOpenEnvelope}
@@ -66,7 +72,7 @@ export function SecretReelSection() {
         </button>
 
         {!opened && <GuidedPointer label="Click to reveal" direction="up" />}
-      </div>
+      </motion.div>
 
       {/* Modal */}
       <AnimatePresence>

@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Disc3 } from "lucide-react";
 import { INTRO_CONTENT, OUTRO_CONTENT } from "@/data/content";
 import { GuidedPointer } from "@/components/ui/GuidedPointer";
-import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 interface StageOutroRoomProps {
   onContinue: () => void;
@@ -15,11 +14,6 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
   const [played, setPlayed] = useState(false);
   const [staticBurst, setStaticBurst] = useState(false);
   const [videoMissing, setVideoMissing] = useState(false);
-  const { setDucking } = useBackgroundAudio();
-
-  useEffect(() => {
-    return () => setDucking("outro-video", false);
-  }, [setDucking]);
 
   const handlePlayMe = () => {
     if (played) return;
@@ -34,12 +28,12 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.7 }}
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-y-auto bg-[radial-gradient(circle_at_center,#1b122b_0%,#08060d_78%)] px-4 py-8"
+      className="fixed inset-0 z-40 flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,#1b122b_0%,#08060d_78%)] px-4 pt-12 pb-4 sm:py-8"
     >
-      <div className="flex w-full max-w-2xl flex-col items-center gap-5">
+      <div className="flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:gap-4">
         {/* Retro CRT TV */}
-        <div className="w-full max-w-[540px] rounded-2xl border border-[var(--lavender)]/15 bg-gradient-to-b from-[#211a30] to-[#120d1c] p-4 shadow-[0_28px_75px_rgba(0,0,0,0.88)] sm:p-5">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border-2 border-[#0c0912] bg-[#07050b] shadow-[inset_0_0_40px_rgba(0,0,0,0.95)]">
+        <div className="w-full max-w-[490px] rounded-2xl border border-[var(--lavender)]/15 bg-gradient-to-b from-[#211a30] to-[#120d1c] p-3 shadow-[0_28px_75px_rgba(0,0,0,0.88)] sm:p-4">
+          <div className="relative aspect-[16/10] max-h-[38dvh] w-full overflow-hidden rounded-xl border-2 border-[#0c0912] bg-[#07050b] shadow-[inset_0_0_40px_rgba(0,0,0,0.95)] sm:max-h-[44dvh]">
             <div className="crt-scanlines absolute inset-0 z-20" />
 
             <AnimatePresence>
@@ -66,13 +60,7 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
                   autoPlay
                   controls
                   playsInline
-                  onPlay={() => setDucking("outro-video", true)}
-                  onPause={() => setDucking("outro-video", false)}
-                  onEnded={() => setDucking("outro-video", false)}
-                  onError={() => {
-                    setVideoMissing(true);
-                    setDucking("outro-video", false);
-                  }}
+                  onError={() => setVideoMissing(true)}
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -102,9 +90,9 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
           </div>
         </div>
 
-        {/* DVD Player */}
-        <div className="flex w-full max-w-[440px] items-center justify-between rounded-xl border border-[var(--lavender)]/15 bg-[#161022] px-5 py-3 shadow-xl">
-          <div className="flex items-center gap-3">
+        {/* DVD Player with Motorized Tray */}
+        <div className="flex w-full max-w-[400px] items-center justify-between rounded-xl border border-[var(--lavender)]/15 bg-[#161022] px-4 py-2.5 shadow-xl">
+          <div className="flex items-center gap-2.5">
             <Disc3
               className={`h-4 w-4 text-[var(--lavender)] ${
                 played ? "animate-spin" : "opacity-40"
@@ -115,10 +103,22 @@ export function StageOutroRoom({ onContinue }: StageOutroRoomProps) {
               {INTRO_CONTENT.brandName}
             </span>
           </div>
-          <div className="h-1.5 w-28 rounded-full bg-black/80 shadow-inner sm:w-36" />
-          <div className="rounded border border-white/10 bg-black/90 px-2.5 py-1">
+          <div className="relative flex flex-col items-center">
+            <div className="h-1.5 w-24 rounded-full bg-black/85 shadow-inner sm:w-32" />
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                scaleY: staticBurst ? 1 : 0,
+                opacity: staticBurst ? 1 : 0,
+              }}
+              transition={{ duration: 0.35 }}
+              style={{ transformOrigin: "top center" }}
+              className="mt-0.5 h-1.5 w-20 rounded-b border-x border-b border-[var(--lavender)]/40 bg-[#2a2238] sm:w-28"
+            />
+          </div>
+          <div className="rounded border border-white/10 bg-black/90 px-2 py-0.5">
             <span
-              className={`font-reel text-xs tracking-widest ${
+              className={`font-reel text-[11px] tracking-widest ${
                 played ? "text-[var(--lilac)]" : "text-white/35"
               }`}
             >

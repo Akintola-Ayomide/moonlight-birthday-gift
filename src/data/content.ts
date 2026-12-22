@@ -74,7 +74,6 @@ export const HERO_CONTENT = {
     "Starring Odunayo, as herself — every scene, unscripted and worth remembering.",
   stats: ["December 24", "Turning 23"],
   directorCredit: "Directed by David, her one and only",
-  implementationCredit: "Implementation by Ayothega, slave boy",
   scrollCue: "scroll ↓",
 };
 
@@ -292,5 +291,56 @@ export const OUTRO_CONTENT = {
   finalWishLine1: "Happy 23rd Birthday, Odunayo.",
   finalWishLine2: "May your light shine brighter every year, Moonlight.",
   directorCredit: "Directed by David, her one and only",
-  implementationCredit: "Implementation by Ayothega, slave boy",
+  footerInitial: "made by ayothega",
+};
+
+export interface ConstellationStar {
+  id: number;
+  label: string;
+  xPct: number;
+  yPct: number;
+  note: string;
+}
+
+export const CONSTELLATION_CONTENT = {
+  eyebrow: "UNDER THE MOONLIGHT",
+  title: "Tap a Star",
+  subtitle: "Five little stars in Odunayo's sky — tap any star to reveal a note.",
+  stars: [
+    {
+      id: 1,
+      label: "Star I",
+      xPct: 18,
+      yPct: 32,
+      note: "“Even on an ordinary day, your smile has a way of making everything feel better.”",
+    },
+    {
+      id: 2,
+      label: "Star II",
+      xPct: 36,
+      yPct: 62,
+      note: "“You make my world feel a little brighter just by being in it.”",
+    },
+    {
+      id: 3,
+      label: "Star III",
+      xPct: 52,
+      yPct: 26,
+      note: "“[Star III Note — Ready for David's custom inside joke or sweet note]”",
+    },
+    {
+      id: 4,
+      label: "Star IV",
+      xPct: 70,
+      yPct: 58,
+      note: "“[Star IV Note — Ready for David's custom inside joke or sweet note]”",
+    },
+    {
+      id: 5,
+      label: "Star V",
+      xPct: 84,
+      yPct: 30,
+      note: "“Happy 23rd Birthday, Moonlight. December 24 belongs to you.”",
+    },
+  ] as ConstellationStar[],
 };

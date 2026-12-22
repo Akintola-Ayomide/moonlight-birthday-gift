@@ -12,7 +12,7 @@ export function EndMovieSection({ onEndMovie }: EndMovieSectionProps) {
     <section
       id="end-movie"
       aria-label="End of feature presentation"
-      className="flex flex-col items-center justify-center gap-4 px-4 py-24 text-center sm:py-32"
+      className="flex flex-col items-center justify-center gap-4 px-4 pt-24 pb-10 text-center sm:pt-32 sm:pb-12"
     >
       <button
         type="button"
@@ -24,6 +24,12 @@ export function EndMovieSection({ onEndMovie }: EndMovieSectionProps) {
       </button>
 
       <GuidedPointer label="Continue to finale" direction="up" />
+
+      <footer className="mt-16 pb-4">
+        <p className="font-reel text-[10px] tracking-[0.24em] text-[var(--cream)]/35 lowercase">
+          {OUTRO_CONTENT.footerInitial}
+        </p>
+      </footer>
     </section>
   );
 }

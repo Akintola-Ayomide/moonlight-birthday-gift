@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Moonlight — A Feature Presentation",
   description:
-    "Starring Odunayo (Moonlight), as herself — every scene, unscripted and worth remembering. Directed by David, her one and only. Implementation by Ayothega, slave boy.",
+    "Starring Odunayo (Moonlight), as herself — every scene, unscripted and worth remembering. Directed by David, her one and only.",
 };
 
 export default function RootLayout({

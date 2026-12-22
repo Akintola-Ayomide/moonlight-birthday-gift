@@ -8,12 +8,11 @@ import { GuidedPointer } from "@/components/ui/GuidedPointer";
 import { useBackgroundAudio } from "@/components/audio/AudioProvider";
 
 interface StageCakeProps {
+  onBlowOut?: () => void;
   onComplete: () => void;
 }
 
-const CONFETTI_COLORS = ["#A682E6", "#D8C6F7", "#D8B465", "#F5EFE4", "#3B185F"];
-
-export function StageCake({ onComplete }: StageCakeProps) {
+export function StageCake({ onBlowOut, onComplete }: StageCakeProps) {
   const [blownOut, setBlownOut] = useState(false);
   const [flash, setFlash] = useState(false);
   const [micActive, setMicActive] = useState(false);
@@ -40,11 +39,12 @@ export function StageCake({ onComplete }: StageCakeProps) {
   const triggerBlowOut = useCallback(() => {
     if (blownOut) return;
     setBlownOut(true);
+    onBlowOut?.();
     micCleanupRef.current?.();
-    window.setTimeout(() => setFlash(true), 320);
-    window.setTimeout(() => setFlash(false), 680);
-    window.setTimeout(onComplete, shouldReduceMotion ? 600 : 2100);
-  }, [blownOut, onComplete, shouldReduceMotion]);
+    window.setTimeout(() => setFlash(true), 240);
+    window.setTimeout(() => setFlash(false), 580);
+    window.setTimeout(onComplete, shouldReduceMotion ? 600 : 2800);
+  }, [blownOut, onBlowOut, onComplete, shouldReduceMotion]);
 
   const enableMicBlow = async () => {
     if (micActive || blownOut) return;
@@ -87,7 +87,7 @@ export function StageCake({ onComplete }: StageCakeProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.7 }}
-      className="fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[var(--bg-void)] px-6 py-12 text-center"
+      className="fixed inset-0 z-30 flex h-[100dvh] flex-col items-center justify-center overflow-hidden bg-[var(--bg-void)] px-6 py-10 text-center"
     >
       {/* Lavender spotlight beam */}
       <div
@@ -209,33 +209,6 @@ export function StageCake({ onComplete }: StageCakeProps) {
           </button>
         </div>
       </div>
-
-      {/* Confetti Burst */}
-      {blownOut && !shouldReduceMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-30 overflow-hidden"
-        >
-          {Array.from({ length: 32 }).map((_, i) => (
-            <motion.span
-              key={i}
-              initial={{ x: "50vw", y: "42vh", scale: 0, rotate: 0 }}
-              animate={{
-                x: `${15 + ((i * 29) % 70)}vw`,
-                y: `${10 + ((i * 43) % 78)}vh`,
-                scale: [0, 1.1, 0.8],
-                rotate: (i % 2 === 0 ? 1 : -1) * (120 + i * 18),
-                opacity: [1, 1, 0],
-              }}
-              transition={{ duration: 1.6, ease: "easeOut" }}
-              className="absolute h-3 w-2 rounded-sm"
-              style={{
-                backgroundColor: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-              }}
-            />
-          ))}
-        </div>
-      )}
 
       {/* Camera Flash */}
       <AnimatePresence>

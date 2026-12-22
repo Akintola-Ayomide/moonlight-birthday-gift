@@ -69,12 +69,9 @@ export function HeroSection() {
         </div>
 
         {/* Credits */}
-        <div className="mt-8 space-y-1.5">
+        <div className="mt-8">
           <p className="font-reel text-[11px] tracking-[0.26em] text-[var(--lilac)]/90 uppercase">
             {HERO_CONTENT.directorCredit}
-          </p>
-          <p className="font-reel text-[10px] tracking-[0.24em] text-[var(--gold)]/75 uppercase">
-            {HERO_CONTENT.implementationCredit}
           </p>
         </div>
       </motion.div>
