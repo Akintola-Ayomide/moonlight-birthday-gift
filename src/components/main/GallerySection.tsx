@@ -79,9 +79,9 @@ export function GallerySection() {
                 </div>
               )}
 
-              {/* Full-TV fitted Image */}
+              {/* Full-fit Image (no cropping) */}
               {activeMemory && !mediaError && activeMemory.type === "image" && (
-                <div className="h-full w-full bg-black">
+                <div className="flex h-full w-full items-center justify-center bg-black p-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={activeMemory.src}
@@ -89,14 +89,14 @@ export function GallerySection() {
                     alt={`Odunayo memory ${activeMemory.id}`}
                     loading="lazy"
                     onError={() => setMediaError(true)}
-                    className="h-full w-full object-cover object-center"
+                    className="max-h-full max-w-full object-contain"
                   />
                 </div>
               )}
 
-              {/* Full-TV fitted Video (muted by default) */}
+              {/* Full-fit Video (muted by default, no cropping) */}
               {activeMemory && !mediaError && activeMemory.type === "video" && (
-                <div className="relative h-full w-full bg-black">
+                <div className="relative flex h-full w-full items-center justify-center bg-black">
                   <video
                     key={activeMemory.src}
                     src={activeMemory.src}
@@ -105,7 +105,7 @@ export function GallerySection() {
                     playsInline
                     controls
                     onError={() => setMediaError(true)}
-                    className="h-full w-full object-cover"
+                    className="max-h-full max-w-full object-contain"
                   />
                 </div>
               )}
