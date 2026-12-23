@@ -38,7 +38,7 @@ export const OUTRO_VIDEO_URL =
 export const INTRO_CONTENT = {
   curtainPrompt: "Tap the curtain to begin",
   spotlightLine1: "Ladies and gentlemen...",
-  spotlightLine2: "Odunayo has arrived!",
+  spotlightLine2: "The birthday girl has arrived!",
   spotlightCta: "This way",
   roomPromptInitial: "Choose a CD to begin",
   roomPromptRemote: "Use the remote to read or eject",
@@ -267,7 +267,7 @@ export const OUTRO_CONTENT = {
   finalWishLine1: "Happy 23rd Birthday, Odunayo.",
   finalWishLine2: "May your light shine brighter every year, Moonlight.",
   directorCredit: "Directed by David, her one and only",
-  footerInitial: "made by ayothega",
+  footerInitial: "Made by Ayothega",
 };
 
 export interface ConstellationStar {

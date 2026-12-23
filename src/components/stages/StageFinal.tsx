@@ -116,7 +116,7 @@ export function StageFinal({ onCurtainsClosed, onReplay }: StageFinalProps) {
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Watch Again</span>
           </button>
-          <span className="font-reel text-[10px] tracking-[0.24em] text-[var(--cream)]/40 lowercase">
+          <span className="font-reel text-[10px] tracking-[0.24em] text-[var(--cream)]/40">
             {OUTRO_CONTENT.footerInitial}
           </span>
         </motion.div>

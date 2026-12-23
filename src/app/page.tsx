@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, List } from "lucide-react";
-import { AudioProvider } from "@/components/audio/AudioProvider";
+import { AudioProvider, useBackgroundAudio } from "@/components/audio/AudioProvider";
 import { StageCurtain } from "@/components/stages/StageCurtain";
 import { StageSpotlight } from "@/components/stages/StageSpotlight";
 import { StageIntroRoom } from "@/components/stages/StageIntroRoom";
@@ -142,14 +142,16 @@ function StageProgress({ stage }: { stage: AppStage }) {
   );
 }
 
-export default function Home() {
+function PresentationApp() {
   const [stage, setStage] = useState<AppStage>("curtain");
   const [fireworksActive, setFireworksActive] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { stopBackgroundMusic } = useBackgroundAudio();
 
   const handleCurtainsClosed = useCallback(() => {
     setFireworksActive(false);
-  }, []);
+    stopBackgroundMusic();
+  }, [stopBackgroundMusic]);
 
   const handleReplay = () => {
     setFireworksActive(false);
@@ -163,8 +165,7 @@ export default function Home() {
   };
 
   return (
-    <AudioProvider>
-      <main className="relative min-h-screen bg-[var(--bg-void)] text-[var(--cream)]">
+    <main className="relative min-h-screen bg-[var(--bg-void)] text-[var(--cream)]">
         <StageProgress stage={stage} />
 
         {fireworksActive && <FireworksCanvas />}
@@ -273,6 +274,13 @@ export default function Home() {
           )}
         </AnimatePresence>
       </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <AudioProvider>
+      <PresentationApp />
     </AudioProvider>
   );
 }

@@ -26,7 +26,7 @@ export function EndMovieSection({ onEndMovie }: EndMovieSectionProps) {
       <GuidedPointer label="Continue to finale" direction="up" />
 
       <footer className="mt-16 pb-4">
-        <p className="font-reel text-[10px] tracking-[0.24em] text-[var(--cream)]/35 lowercase">
+        <p className="font-reel text-[10px] tracking-[0.24em] text-[var(--cream)]/35">
           {OUTRO_CONTENT.footerInitial}
         </p>
       </footer>

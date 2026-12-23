@@ -15,6 +15,7 @@ interface AudioContextValue {
   isMuted: boolean;
   isPausedByMedia: boolean;
   startBackgroundMusic: () => Promise<void>;
+  stopBackgroundMusic: () => void;
   togglePlay: () => Promise<void>;
   toggleMute: () => void;
   setDucking: (sourceId: string, active: boolean) => void;
@@ -52,6 +53,17 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     } catch {
       setIsPlaying(false);
     }
+  }, []);
+
+  const stopBackgroundMusic = useCallback(() => {
+    const audio = audioRef.current;
+    userWantedPlayRef.current = false;
+    pauseSourcesRef.current.clear();
+    setIsPausedByMedia(false);
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    setIsPlaying(false);
   }, []);
 
   const togglePlay = useCallback(async () => {
@@ -117,6 +129,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         isMuted,
         isPausedByMedia,
         startBackgroundMusic,
+        stopBackgroundMusic,
         togglePlay,
         toggleMute,
         setDucking,

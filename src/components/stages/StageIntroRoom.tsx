@@ -23,18 +23,14 @@ type RoomPhase =
 export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
   const [phase, setPhase] = useState<RoomPhase>("idle");
   const [staticBurst, setStaticBurst] = useState(false);
-  const [typedWordCount, setTypedWordCount] = useState(0);
+  const [typedCharCount, setTypedCharCount] = useState(0);
   const [scrolledBottom, setScrolledBottom] = useState(false);
   const messageBoxRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const greetingLinesWords = useMemo(
-    () => INTRO_CONTENT.cd1Greeting.map((line) => line.split(/\s+/)),
+  const totalChars = useMemo(
+    () => INTRO_CONTENT.cd1Greeting.reduce((sum, line) => sum + line.length, 0),
     []
-  );
-  const totalWords = useMemo(
-    () => greetingLinesWords.reduce((sum, words) => sum + words.length, 0),
-    [greetingLinesWords]
   );
 
   const triggerStatic = (ms = 300) => {
@@ -42,32 +38,32 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
     window.setTimeout(() => setStaticBurst(false), ms);
   };
 
-  // Word-by-word typing effect at comfortable human reading speed (~165 WPM -> ~360ms/word)
+  // Letter-by-letter typing effect at comfortable human reading speed (~62ms/char)
   useEffect(() => {
     if (phase !== "cd1-playing") return;
-    setTypedWordCount(1);
+    setTypedCharCount(1);
     setScrolledBottom(false);
 
     const interval = window.setInterval(() => {
-      setTypedWordCount((prev) => {
-        if (prev >= totalWords) {
+      setTypedCharCount((prev) => {
+        if (prev >= totalChars) {
           window.clearInterval(interval);
           setScrolledBottom(true);
           return prev;
         }
         return prev + 1;
       });
-    }, 340);
+    }, 62);
 
     return () => window.clearInterval(interval);
-  }, [phase, totalWords]);
+  }, [phase, totalChars]);
 
-  // Smooth auto-scroll down as words are typed
+  // Smooth auto-scroll down as letters are typed
   useEffect(() => {
     if (phase !== "cd1-playing" || !messageBoxRef.current) return;
     const el = messageBoxRef.current;
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [typedWordCount, phase]);
+  }, [typedCharCount, phase]);
 
   const handleCd1Click = () => {
     if (phase !== "idle") return;
@@ -130,7 +126,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
   const showCd1InRack = phase === "idle";
   const showCd2InRack = phase === "idle" || phase === "cd1-ejected";
 
-  let remainingWords = typedWordCount;
+  let remainingChars = typedCharCount;
 
   return (
     <motion.section
@@ -189,7 +185,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               </div>
             )}
 
-            {/* CD 1 Word-by-Word Typing Reveal */}
+            {/* CD 1 Letter-by-Letter Typing Reveal */}
             {phase === "cd1-playing" && (
               <div
                 ref={messageBoxRef}
@@ -202,13 +198,13 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                 className="thin-scroll relative z-10 h-full w-full overflow-y-auto px-5 py-5 sm:px-8 sm:py-7"
               >
                 <div className="space-y-4 font-editorial text-sm leading-relaxed italic text-[var(--lilac)] sm:text-base md:text-lg">
-                  {greetingLinesWords.map((words, lineIdx) => {
-                    if (remainingWords <= 0) return null;
-                    const take = Math.min(words.length, remainingWords);
-                    remainingWords -= take;
-                    const visibleText = words.slice(0, take).join(" ");
+                  {INTRO_CONTENT.cd1Greeting.map((line, lineIdx) => {
+                    if (remainingChars <= 0) return null;
+                    const take = Math.min(line.length, remainingChars);
+                    remainingChars -= take;
+                    const visibleText = line.slice(0, take);
                     const isCurrentlyTyping =
-                      remainingWords === 0 && typedWordCount < totalWords;
+                      remainingChars === 0 && typedCharCount < totalChars;
 
                     return (
                       <p key={lineIdx}>
@@ -216,7 +212,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                         {isCurrentlyTyping && (
                           <span
                             aria-hidden="true"
-                            className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-[var(--lilac)] align-middle"
+                            className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-[var(--lilac)] align-middle"
                           />
                         )}
                       </p>
