@@ -79,9 +79,15 @@ export function GallerySection() {
                 </div>
               )}
 
-              {/* Full-fit Image (no cropping) */}
+              {/* Image: contain only for selected items, cover for the rest */}
               {activeMemory && !mediaError && activeMemory.type === "image" && (
-                <div className="flex h-full w-full items-center justify-center bg-black p-1">
+                <div
+                  className={
+                    activeMemory.fit === "contain"
+                      ? "flex h-full w-full items-center justify-center bg-black p-1"
+                      : "h-full w-full bg-black"
+                  }
+                >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={activeMemory.src}
@@ -89,14 +95,24 @@ export function GallerySection() {
                     alt={`Odunayo memory ${activeMemory.id}`}
                     loading="lazy"
                     onError={() => setMediaError(true)}
-                    className="max-h-full max-w-full object-contain"
+                    className={
+                      activeMemory.fit === "contain"
+                        ? "max-h-full max-w-full object-contain"
+                        : "h-full w-full object-cover object-center"
+                    }
                   />
                 </div>
               )}
 
-              {/* Full-fit Video (muted by default, no cropping) */}
+              {/* Video (muted by default): contain only for selected items, cover for the rest */}
               {activeMemory && !mediaError && activeMemory.type === "video" && (
-                <div className="relative flex h-full w-full items-center justify-center bg-black">
+                <div
+                  className={
+                    activeMemory.fit === "contain"
+                      ? "relative flex h-full w-full items-center justify-center bg-black"
+                      : "relative h-full w-full bg-black"
+                  }
+                >
                   <video
                     key={activeMemory.src}
                     src={activeMemory.src}
@@ -105,7 +121,11 @@ export function GallerySection() {
                     playsInline
                     controls
                     onError={() => setMediaError(true)}
-                    className="max-h-full max-w-full object-contain"
+                    className={
+                      activeMemory.fit === "contain"
+                        ? "max-h-full max-w-full object-contain"
+                        : "h-full w-full object-cover"
+                    }
                   />
                 </div>
               )}
