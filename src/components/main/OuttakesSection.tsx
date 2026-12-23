@@ -149,10 +149,6 @@ export function OuttakesSection() {
                   />
                 </div>
 
-                <p className="font-reel mt-2 text-[9px] text-[var(--cream)]/40">
-                  {take.note}
-                </p>
-
                 <audio
                   ref={(el) => {
                     audioRefs.current[take.id] = el;

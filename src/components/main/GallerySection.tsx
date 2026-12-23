@@ -10,7 +10,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { INTRO_CONTENT, MEMORIES_GALLERY, type MemoryItem } from "@/data/content";
+import { MEMORIES_GALLERY, type MemoryItem } from "@/data/content";
 import { GuidedPointer } from "@/components/ui/GuidedPointer";
 
 export function GallerySection() {
@@ -47,10 +47,7 @@ export function GallerySection() {
       className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28"
     >
       <div className="mb-10 text-center">
-        <p className="font-reel text-[11px] tracking-[0.34em] text-[var(--gold)] uppercase">
-          REEL 02 · ARCHIVE
-        </p>
-        <h2 className="font-editorial mt-3 text-3xl italic text-[var(--cream)] sm:text-4xl">
+        <h2 className="font-editorial text-3xl italic text-[var(--cream)] sm:text-4xl">
           Moments of Moonlight
         </h2>
       </div>
@@ -82,9 +79,9 @@ export function GallerySection() {
                 </div>
               )}
 
-              {/* Full-fit Image (no scrolling required) */}
+              {/* Full-TV fitted Image */}
               {activeMemory && !mediaError && activeMemory.type === "image" && (
-                <div className="flex h-full w-full items-center justify-center bg-black p-1">
+                <div className="h-full w-full bg-black">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     key={activeMemory.src}
@@ -92,14 +89,14 @@ export function GallerySection() {
                     alt={`Odunayo memory ${activeMemory.id}`}
                     loading="lazy"
                     onError={() => setMediaError(true)}
-                    className="max-h-full max-w-full object-contain"
+                    className="h-full w-full object-cover object-center"
                   />
                 </div>
               )}
 
-              {/* Full-fit Video (muted by default) */}
+              {/* Full-TV fitted Video (muted by default) */}
               {activeMemory && !mediaError && activeMemory.type === "video" && (
-                <div className="relative flex h-full w-full items-center justify-center bg-black">
+                <div className="relative h-full w-full bg-black">
                   <video
                     key={activeMemory.src}
                     src={activeMemory.src}
@@ -108,7 +105,7 @@ export function GallerySection() {
                     playsInline
                     controls
                     onError={() => setMediaError(true)}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-cover"
                   />
                 </div>
               )}
@@ -127,14 +124,9 @@ export function GallerySection() {
 
             {/* TV Bottom Status Bar */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
-              <span className="font-reel text-[10px] tracking-[0.28em] text-[var(--gold)]/85 uppercase">
-                {INTRO_CONTENT.brandName}
+              <span className="font-reel text-[10px] tracking-widest text-[var(--cream)]/55">
+                {activeMemory ? activeMemory.label : "STANDBY"}
               </span>
-              {activeMemory && (
-                <span className="font-reel text-[10px] text-[var(--cream)]/55">
-                  {activeMemory.captionPlaceholder}
-                </span>
-              )}
               <div className="flex items-center gap-3">
                 {activeMemory?.type === "video" && (
                   <button
@@ -151,9 +143,6 @@ export function GallerySection() {
                     <span>{muted ? "MUTED" : "SOUND"}</span>
                   </button>
                 )}
-                <span className="font-reel text-[10px] tracking-widest text-[var(--cream)]/55">
-                  {activeMemory ? activeMemory.label : "STANDBY"}
-                </span>
               </div>
             </div>
           </div>
@@ -168,9 +157,6 @@ export function GallerySection() {
           id="galleryRemote"
           className="flex flex-row items-center gap-2 rounded-2xl border border-white/15 bg-[#1b181f] p-3 shadow-xl lg:flex-col"
         >
-          <span className="font-reel hidden text-[8px] tracking-[0.22em] text-[var(--gold)] uppercase lg:block">
-            {INTRO_CONTENT.brandName}
-          </span>
           <button
             type="button"
             onClick={() => stepMemory(-1)}

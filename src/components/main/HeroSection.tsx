@@ -40,10 +40,6 @@ export function HeroSection() {
         transition={{ duration: 1.0, ease: "easeOut" }}
         className="relative z-10 flex max-w-3xl flex-col items-center"
       >
-        <p className="font-reel text-[11px] tracking-[0.38em] text-[var(--gold)] uppercase sm:text-xs">
-          {HERO_CONTENT.eyebrow}
-        </p>
-
         <h1 className="font-cinema mt-4 bg-gradient-to-b from-[var(--cream)] via-[var(--cream-warm)] to-[var(--gold)] bg-clip-text text-5xl font-bold tracking-[0.16em] text-transparent drop-shadow-[0_12px_36px_rgba(0,0,0,0.85)] sm:text-7xl md:text-8xl">
           {HERO_CONTENT.title}
         </h1>

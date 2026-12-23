@@ -30,7 +30,7 @@ export function SecretReelSection() {
   return (
     <section
       id="secret-reel"
-      aria-label="Unmarked reel closing dedication"
+      aria-label="Closing dedication"
       className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 sm:py-28"
     >
       <p className="font-reel text-[11px] tracking-[0.34em] text-[var(--lavender)] uppercase">
@@ -48,7 +48,7 @@ export function SecretReelSection() {
         <button
           type="button"
           onClick={handleOpenEnvelope}
-          aria-label="Open unmarked reel envelope"
+          aria-label="Open closing dedication envelope"
           className="group relative flex h-44 w-72 cursor-pointer items-center justify-center rounded-xl border border-[var(--lavender)]/40 bg-gradient-to-b from-[#231438] to-[#120a1f] shadow-[0_24px_60px_rgba(0,0,0,0.75)] transition-transform duration-300 hover:-translate-y-1 hover:border-[var(--lavender)]/75 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-48 sm:w-80"
         >
           <motion.div
@@ -87,7 +87,7 @@ export function SecretReelSection() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Unmarked reel closing dedication"
+              aria-label="Closing dedication"
               initial={
                 shouldReduceMotion
                   ? { opacity: 1 }
@@ -101,7 +101,7 @@ export function SecretReelSection() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                aria-label="Close unmarked reel"
+                aria-label="Close dedication"
                 className="sticky top-0 float-right flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/50 text-[var(--cream)] transition-colors hover:border-[var(--lavender)] hover:text-[var(--lilac)]"
               >
                 <X className="h-4 w-4" />

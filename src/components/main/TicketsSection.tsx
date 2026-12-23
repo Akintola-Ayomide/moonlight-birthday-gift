@@ -13,10 +13,7 @@ export function TicketsSection() {
       className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
     >
       <div className="mb-12 text-center">
-        <p className="font-reel text-[11px] tracking-[0.34em] text-[var(--gold)] uppercase">
-          ADMIT ONE · FOR MOONLIGHT
-        </p>
-        <h2 className="font-editorial mt-3 text-3xl italic text-[var(--cream)] sm:text-4xl">
+        <h2 className="font-editorial text-3xl italic text-[var(--cream)] sm:text-4xl">
           Ten Reasons I Appreciate You
         </h2>
       </div>

@@ -3,7 +3,6 @@ export interface MemoryItem {
   label: string;
   type: "image" | "video";
   src: string;
-  captionPlaceholder: string;
 }
 
 export interface TicketStub {
@@ -25,7 +24,6 @@ export interface PosterItem {
   id: number;
   imageSrc: string;
   caption: string;
-  isPlaceholderCaption: boolean;
 }
 
 export interface OuttakeItem {
@@ -33,23 +31,24 @@ export interface OuttakeItem {
   title: string;
   audioSrc: string;
   durationLabel: string;
-  note: string;
 }
 
 export const HERO_VIDEO_URL =
   "/media/client/videos/917e0f59-5b01-484a-97ed-83871d91c0c7.mp4";
 
-export const MAIN_PORTRAIT_URL =
-  "/media/client/photos/photo_5848480323455357179_y.jpg";
+export const INTRO_CD2_VIDEO_URL =
+  "/media/client/videos/cac1bf54-33e0-477d-8bd6-83bd24f972ec.mp4";
+
+export const OUTRO_VIDEO_URL =
+  "/media/client/videos/06EC99A7-1218-4C29-A3D6-B1C309396F44.mp4";
 
 export const INTRO_CONTENT = {
-  brandName: "AYOTHEGA",
   curtainPrompt: "Tap the curtain to begin",
   spotlightLine1: "Ladies and gentlemen...",
-  spotlightLine2: "Moonlight has arrived!",
+  spotlightLine2: "Odunayo has arrived!",
   spotlightCta: "This way",
   roomPromptInitial: "Choose a CD to begin",
-  roomPromptRemote: "Use the remote to read, then eject",
+  roomPromptRemote: "Use the remote to read or eject",
   roomPromptCd2: "Tap CD 2 to continue",
   rackLabelInitial: "— CD Rack —",
   rackLabelCd2: "— Tap CD 2 —",
@@ -63,11 +62,10 @@ export const INTRO_CONTENT = {
     "Happy Birthday, my sweetest girl ❤️.",
     "Now, shall we begin?",
   ],
-  cd2TrailerTitle: "For Odunayo — Our Feature Presentation",
+  cd2TrailerTitle: "For Odunayo",
 };
 
 export const HERO_CONTENT = {
-  eyebrow: "A FEATURE PRESENTATION",
   title: "MOONLIGHT",
   subtitleName: "Odunayo",
   tagline:
@@ -78,7 +76,7 @@ export const HERO_CONTENT = {
 };
 
 export const LETTER_CONTENT = {
-  reelLabel: "REEL 01 · A LETTER FOR ODUNAYO",
+  reelLabel: "A LETTER FOR ODUNAYO",
   heading: "To My Beautiful Girl, ❤️",
   greeting: "My Dearest Love,",
   paragraphs: [
@@ -158,84 +156,78 @@ export const TICKET_STUBS: TicketStub[] = [
 export const TURNTABLE_CONTENT = {
   eyebrow: "SIDE A",
   title: "A Voice, Just for Moonlight",
-  promptIdle: "drop the needle",
+  promptIdle: "tap on the music disc",
   promptPlaying: "tap to pause",
   audioSrc: "/media/audio/voice-note.wav",
-  placeholderNote:
-    "Placeholder voice recording — replace public/media/audio/voice-note.wav with David's voice note for Odunayo.",
 };
 
 export const MEMORIES_GALLERY: MemoryItem[] = [
-  { id: 1, label: "CD 01", type: "image", src: "/media/client/photos/photo_5848480323455357179_y.jpg", captionPlaceholder: "[Photo 01 Caption — Awaiting Client]" },
-  { id: 2, label: "CD 02", type: "video", src: "/media/client/videos/917e0f59-5b01-484a-97ed-83871d91c0c7.mp4", captionPlaceholder: "[Video 02 Caption — Awaiting Client]" },
-  { id: 3, label: "CD 03", type: "video", src: "/media/client/videos/be9aed39-e7ad-4897-9122-41214f593cd0.mp4", captionPlaceholder: "[Video 03 Caption — Awaiting Client]" },
-  { id: 4, label: "CD 04", type: "image", src: "/media/client/photos/photo_5848480323455357185_y.jpg", captionPlaceholder: "[Photo 04 Caption — Awaiting Client]" },
-  { id: 5, label: "CD 05", type: "video", src: "/media/client/videos/cac1bf54-33e0-477d-8bd6-83bd24f972ec.mp4", captionPlaceholder: "[Video 05 Caption — Awaiting Client]" },
-  { id: 6, label: "CD 06", type: "video", src: "/media/client/videos/06EC99A7-1218-4C29-A3D6-B1C309396F44.mp4", captionPlaceholder: "[Video 06 Caption — Awaiting Client]" },
-  { id: 7, label: "CD 07", type: "video", src: "/media/client/videos/0C15506E-3FCA-4CBD-8AC6-E3343F8E9A60.mp4", captionPlaceholder: "[Video 07 Caption — Awaiting Client]" },
-  { id: 8, label: "CD 08", type: "video", src: "/media/client/videos/1BC0AC01-579F-4D2B-AD7E-E34009433443.mp4", captionPlaceholder: "[Video 08 Caption — Awaiting Client]" },
-  { id: 9, label: "CD 09", type: "image", src: "/media/client/photos/photo_5845734864395636824_y.jpg", captionPlaceholder: "[Photo 09 Caption — Awaiting Client]" },
-  { id: 10, label: "CD 10", type: "video", src: "/media/client/videos/21b534b4-c0e0-4f59-bd9d-455229818e57.mp4", captionPlaceholder: "[Video 10 Caption — Awaiting Client]" },
-  { id: 11, label: "CD 11", type: "video", src: "/media/client/videos/5161E91E-6F66-4859-92F3-29977197B3E4.mp4", captionPlaceholder: "[Video 11 Caption — Awaiting Client]" },
-  { id: 12, label: "CD 12", type: "video", src: "/media/client/videos/79641ebb-cde9-4257-89ab-da551ff7fd92.mp4", captionPlaceholder: "[Video 12 Caption — Awaiting Client]" },
-  { id: 13, label: "CD 13", type: "video", src: "/media/client/videos/8300891C-A457-4A9F-99CF-86638BE6C530.mp4", captionPlaceholder: "[Video 13 Caption — Awaiting Client]" },
-  { id: 14, label: "CD 14", type: "video", src: "/media/client/videos/A99C6346-73CD-4A0D-956C-EE39052EFDB4.mp4", captionPlaceholder: "[Video 14 Caption — Awaiting Client]" },
-  { id: 15, label: "CD 15", type: "video", src: "/media/client/videos/b2fb2ec2-60b9-4318-8839-8b9218561361.mp4", captionPlaceholder: "[Video 15 Caption — Awaiting Client]" },
-  { id: 16, label: "CD 16", type: "video", src: "/media/client/videos/E332200E-103B-4FFB-B354-1E43275A6A83.mp4", captionPlaceholder: "[Video 16 Caption — Awaiting Client]" },
-  { id: 17, label: "CD 17", type: "video", src: "/media/client/videos/EE35BB23-996B-4D5F-BCA7-D664D9C48B66.mp4", captionPlaceholder: "[Video 17 Caption — Awaiting Client]" },
-  { id: 18, label: "CD 18", type: "video", src: "/media/client/videos/F0CD5731-BD00-4997-9BC3-2F9DB813D1A4.mp4", captionPlaceholder: "[Video 18 Caption — Awaiting Client]" },
-  { id: 19, label: "CD 19", type: "video", src: "/media/client/videos/F99C4638-B1B7-4EDB-AC42-84F0BE48C45D.mp4", captionPlaceholder: "[Video 19 Caption — Awaiting Client]" },
+  { id: 1, label: "CD 01", type: "image", src: "/media/client/photos/photo_5848480323455357179_y.jpg" },
+  { id: 2, label: "CD 02", type: "video", src: "/media/client/videos/917e0f59-5b01-484a-97ed-83871d91c0c7.mp4" },
+  { id: 3, label: "CD 03", type: "video", src: "/media/client/videos/be9aed39-e7ad-4897-9122-41214f593cd0.mp4" },
+  { id: 4, label: "CD 04", type: "image", src: "/media/client/photos/photo_5848480323455357185_y.jpg" },
+  { id: 5, label: "CD 05", type: "video", src: "/media/client/videos/cac1bf54-33e0-477d-8bd6-83bd24f972ec.mp4" },
+  { id: 6, label: "CD 06", type: "video", src: "/media/client/videos/06EC99A7-1218-4C29-A3D6-B1C309396F44.mp4" },
+  { id: 7, label: "CD 07", type: "video", src: "/media/client/videos/0C15506E-3FCA-4CBD-8AC6-E3343F8E9A60.mp4" },
+  { id: 8, label: "CD 08", type: "video", src: "/media/client/videos/1BC0AC01-579F-4D2B-AD7E-E34009433443.mp4" },
+  { id: 9, label: "CD 09", type: "image", src: "/media/client/photos/photo_5845734864395636824_y.jpg" },
+  { id: 10, label: "CD 10", type: "video", src: "/media/client/videos/21b534b4-c0e0-4f59-bd9d-455229818e57.mp4" },
+  { id: 11, label: "CD 11", type: "video", src: "/media/client/videos/5161E91E-6F66-4859-92F3-29977197B3E4.mp4" },
+  { id: 12, label: "CD 12", type: "video", src: "/media/client/videos/79641ebb-cde9-4257-89ab-da551ff7fd92.mp4" },
+  { id: 13, label: "CD 13", type: "video", src: "/media/client/videos/8300891C-A457-4A9F-99CF-86638BE6C530.mp4" },
+  { id: 14, label: "CD 14", type: "video", src: "/media/client/videos/A99C6346-73CD-4A0D-956C-EE39052EFDB4.mp4" },
+  { id: 15, label: "CD 15", type: "video", src: "/media/client/videos/b2fb2ec2-60b9-4318-8839-8b9218561361.mp4" },
+  { id: 16, label: "CD 16", type: "video", src: "/media/client/videos/E332200E-103B-4FFB-B354-1E43275A6A83.mp4" },
+  { id: 17, label: "CD 17", type: "video", src: "/media/client/videos/EE35BB23-996B-4D5F-BCA7-D664D9C48B66.mp4" },
+  { id: 18, label: "CD 18", type: "video", src: "/media/client/videos/F0CD5731-BD00-4997-9BC3-2F9DB813D1A4.mp4" },
+  { id: 19, label: "CD 19", type: "video", src: "/media/client/videos/F99C4638-B1B7-4EDB-AC42-84F0BE48C45D.mp4" },
 ];
 
 export const POSTERS_CONTENT = {
   title: "How I'd Describe You",
-  subtitle: "Personality description & photo captions — ready for client additions",
   posters: [
     {
       id: 1,
       imageSrc: "/media/client/photos/photo_5848480323455357179_y.jpg",
-      caption: "[Personality Description 01 — Awaiting Client]",
-      isPlaceholderCaption: true,
+      caption:
+        "A smile that softens every room and turns ordinary moments into something unforgettable.",
     },
     {
       id: 2,
       imageSrc: "/media/client/photos/photo_5848480323455357185_y.jpg",
-      caption: "[Personality Description 02 — Awaiting Client]",
-      isPlaceholderCaption: true,
+      caption:
+        "Eyes that hold warmth, honesty, and a quiet kind of magic every time they look at you.",
     },
     {
       id: 3,
       imageSrc: "/media/client/photos/photo_5845734864395636824_y.jpg",
-      caption: "[Personality Description 03 — Awaiting Client]",
-      isPlaceholderCaption: true,
+      caption:
+        "A presence that feels like comfort, peace, and home all at once.",
     },
   ] as PosterItem[],
 };
 
 export const OUTTAKES_CONTENT = {
   title: "🎬 OUTTAKES & INSIDE JOKES",
-  eyebrow: "funny memories & outtake clips — ready for client audio/video",
+  eyebrow: "funny memories & outtake clips",
   takes: [
     {
       id: 1,
       title: "Take 1",
       audioSrc: "/media/audio/outtake-1.wav",
       durationLabel: "0:06",
-      note: "[Outtake / Inside Joke 01 — Awaiting Client]",
     },
     {
       id: 2,
       title: "Take 2",
       audioSrc: "/media/audio/outtake-2.wav",
       durationLabel: "0:06",
-      note: "[Outtake / Inside Joke 02 — Awaiting Client]",
     },
     {
       id: 3,
       title: "Take 3",
       audioSrc: "/media/audio/outtake-3.wav",
       durationLabel: "0:06",
-      note: "[Outtake / Inside Joke 03 — Awaiting Client]",
     },
   ] as OuttakeItem[],
 };
@@ -244,39 +236,39 @@ export const FRIEND_MESSAGES: FriendMessage[] = [
   {
     id: "wish-1",
     sender: "Friend 01",
-    displayTitle: "Wish 01 · Pending",
+    displayTitle: "Wish 01",
     isPlaceholder: true,
     body: "[Birthday Wish from Friend / Family 01 — Awaiting client-supplied message for Odunayo.]",
   },
   {
     id: "wish-2",
     sender: "Friend 02",
-    displayTitle: "Wish 02 · Pending",
+    displayTitle: "Wish 02",
     isPlaceholder: true,
     body: "[Birthday Wish from Friend / Family 02 — Awaiting client-supplied message for Odunayo.]",
   },
   {
     id: "wish-3",
     sender: "Friend 03",
-    displayTitle: "Wish 03 · Pending",
+    displayTitle: "Wish 03",
     isPlaceholder: true,
     body: "[Birthday Wish from Friend / Family 03 — Awaiting client-supplied message for Odunayo.]",
   },
   {
     id: "wish-4",
     sender: "Friend 04",
-    displayTitle: "Wish 04 · Pending",
+    displayTitle: "Wish 04",
     isPlaceholder: true,
     body: "[Birthday Wish from Friend / Family 04 — Awaiting client-supplied message for Odunayo.]",
   },
 ];
 
 export const SECRET_REEL_CONTENT = {
-  eyebrow: "UNMARKED REEL · CLOSING DEDICATION",
+  eyebrow: "CLOSING DEDICATION",
   prompt: "click to reveal",
   letter: `[Closing Dedication for Odunayo — Awaiting Client]
 
-This sealed reel is reserved for a final personal note or closing dedication for Moonlight before the curtains close.`,
+This sealed envelope is reserved for a final personal note or closing dedication for Moonlight before the curtains close.`,
 };
 
 export const OUTRO_CONTENT = {
@@ -284,7 +276,6 @@ export const OUTRO_CONTENT = {
   rackLabel: "— For Moonlight —",
   cdLabel: "PLAY ME",
   prompt: "Play your surprise",
-  videoPlaceholderText: "🎬 [Birthday Video Message for Odunayo — Awaiting Client]",
   continueButton: "Continue the journey",
   cakePrompt: "Blow out your candle 🎂",
   cakeFallbackBtn: "Can't blow? Tap here",
@@ -326,14 +317,14 @@ export const CONSTELLATION_CONTENT = {
       label: "Star III",
       xPct: 52,
       yPct: 26,
-      note: "“[Star III Note — Ready for David's custom inside joke or sweet note]”",
+      note: "“You are my peace on loud days and my favourite smile on quiet ones.”",
     },
     {
       id: 4,
       label: "Star IV",
       xPct: 70,
       yPct: 58,
-      note: "“[Star IV Note — Ready for David's custom inside joke or sweet note]”",
+      note: "“Every little thing you do makes loving you feel effortless.”",
     },
     {
       id: 5,

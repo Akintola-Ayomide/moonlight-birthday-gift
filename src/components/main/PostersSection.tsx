@@ -13,15 +13,9 @@ export function PostersSection() {
       className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28"
     >
       <div className="mb-12 text-center">
-        <p className="font-reel text-[11px] tracking-[0.34em] text-[var(--lavender)] uppercase">
-          STARRING ROLE · CHARACTER STUDY
-        </p>
-        <h2 className="font-editorial mt-3 text-3xl italic text-[var(--cream)] sm:text-4xl">
+        <h2 className="font-editorial text-3xl italic text-[var(--cream)] sm:text-4xl">
           {POSTERS_CONTENT.title}
         </h2>
-        <p className="font-reel mt-2 text-[10px] tracking-[0.16em] text-[var(--cream)]/45 uppercase">
-          {POSTERS_CONTENT.subtitle}
-        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
@@ -49,7 +43,7 @@ export function PostersSection() {
               />
             </div>
 
-            <figcaption className="font-reel mt-4 px-2 pb-2 text-center text-[11px] tracking-[0.12em] text-[var(--lilac)]/80">
+            <figcaption className="font-editorial mt-4 px-2 pb-2 text-center text-base leading-relaxed italic text-[var(--cream-warm)]/90 sm:text-lg">
               {poster.caption}
             </figcaption>
           </motion.figure>

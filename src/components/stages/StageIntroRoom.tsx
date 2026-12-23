@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ChevronUp, ChevronDown, Disc3, Heart } from "lucide-react";
-import { HERO_VIDEO_URL, INTRO_CONTENT } from "@/data/content";
+import { INTRO_CD2_VIDEO_URL, INTRO_CONTENT } from "@/data/content";
 import { GuidedPointer } from "@/components/ui/GuidedPointer";
 
 interface StageIntroRoomProps {
@@ -23,58 +23,51 @@ type RoomPhase =
 export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
   const [phase, setPhase] = useState<RoomPhase>("idle");
   const [staticBurst, setStaticBurst] = useState(false);
-  const [visibleSentences, setVisibleSentences] = useState(0);
+  const [typedWordCount, setTypedWordCount] = useState(0);
   const [scrolledBottom, setScrolledBottom] = useState(false);
   const messageBoxRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  const greetingLinesWords = useMemo(
+    () => INTRO_CONTENT.cd1Greeting.map((line) => line.split(/\s+/)),
+    []
+  );
+  const totalWords = useMemo(
+    () => greetingLinesWords.reduce((sum, words) => sum + words.length, 0),
+    [greetingLinesWords]
+  );
 
   const triggerStatic = (ms = 300) => {
     setStaticBurst(true);
     window.setTimeout(() => setStaticBurst(false), ms);
   };
 
-  // Sentence-by-sentence movie-style reveal at comfortable human reading speed
+  // Word-by-word typing effect at comfortable human reading speed (~165 WPM -> ~360ms/word)
   useEffect(() => {
     if (phase !== "cd1-playing") return;
-    setVisibleSentences(1);
+    setTypedWordCount(1);
     setScrolledBottom(false);
 
-    let cancelled = false;
-    let timerId = 0;
+    const interval = window.setInterval(() => {
+      setTypedWordCount((prev) => {
+        if (prev >= totalWords) {
+          window.clearInterval(interval);
+          setScrolledBottom(true);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 340);
 
-    const scheduleNext = (currentCount: number) => {
-      if (cancelled || currentCount >= INTRO_CONTENT.cd1Greeting.length) {
-        if (!cancelled) setScrolledBottom(true);
-        return;
-      }
-      const prevLine = INTRO_CONTENT.cd1Greeting[currentCount - 1] ?? "";
-      const wordCount = prevLine.trim().split(/\s+/).length;
-      const delayMs = Math.max(4500, Math.min(11000, wordCount * 360));
+    return () => window.clearInterval(interval);
+  }, [phase, totalWords]);
 
-      timerId = window.setTimeout(() => {
-        if (cancelled) return;
-        const nextCount = currentCount + 1;
-        setVisibleSentences(nextCount);
-        scheduleNext(nextCount);
-      }, delayMs);
-    };
-
-    scheduleNext(1);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timerId);
-    };
-  }, [phase, shouldReduceMotion]);
-
-  // Smooth auto-scroll down as each new sentence appears
+  // Smooth auto-scroll down as words are typed
   useEffect(() => {
     if (phase !== "cd1-playing" || !messageBoxRef.current) return;
     const el = messageBoxRef.current;
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [visibleSentences, phase]);
-
-  // Keep background music playing softly during CD 2 video (do not stop it)
+  }, [typedWordCount, phase]);
 
   const handleCd1Click = () => {
     if (phase !== "idle") return;
@@ -104,10 +97,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
   const finishCd2 = () => {
     if (phase === "zooming") return;
     setPhase("zooming");
-    window.setTimeout(
-      onEnterMain,
-      shouldReduceMotion ? 250 : 850
-    );
+    window.setTimeout(onEnterMain, shouldReduceMotion ? 250 : 850);
   };
 
   const handleCd2Click = () => {
@@ -136,6 +126,11 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
       : phase === "cd1-ejected"
       ? INTRO_CONTENT.roomPromptCd2
       : "";
+
+  const showCd1InRack = phase === "idle";
+  const showCd2InRack = phase === "idle" || phase === "cd1-ejected";
+
+  let remainingWords = typedWordCount;
 
   return (
     <motion.section
@@ -194,7 +189,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               </div>
             )}
 
-            {/* CD 1 Sentence-by-Sentence Movie Reveal */}
+            {/* CD 1 Word-by-Word Typing Reveal */}
             {phase === "cd1-playing" && (
               <div
                 ref={messageBoxRef}
@@ -207,22 +202,26 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                 className="thin-scroll relative z-10 h-full w-full overflow-y-auto px-5 py-5 sm:px-8 sm:py-7"
               >
                 <div className="space-y-4 font-editorial text-sm leading-relaxed italic text-[var(--lilac)] sm:text-base md:text-lg">
-                  {INTRO_CONTENT.cd1Greeting
-                    .slice(0, visibleSentences)
-                    .map((line, idx) => (
-                      <motion.p
-                        key={idx}
-                        initial={
-                          shouldReduceMotion
-                            ? { opacity: 1 }
-                            : { opacity: 0, y: 10 }
-                        }
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.75, ease: "easeOut" }}
-                      >
-                        {line}
-                      </motion.p>
-                    ))}
+                  {greetingLinesWords.map((words, lineIdx) => {
+                    if (remainingWords <= 0) return null;
+                    const take = Math.min(words.length, remainingWords);
+                    remainingWords -= take;
+                    const visibleText = words.slice(0, take).join(" ");
+                    const isCurrentlyTyping =
+                      remainingWords === 0 && typedWordCount < totalWords;
+
+                    return (
+                      <p key={lineIdx}>
+                        {visibleText}
+                        {isCurrentlyTyping && (
+                          <span
+                            aria-hidden="true"
+                            className="ml-1 inline-block h-4 w-0.5 animate-pulse bg-[var(--lilac)] align-middle"
+                          />
+                        )}
+                      </p>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -234,24 +233,25 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                   initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.6 }}
-                  className="font-editorial text-xl italic text-[var(--gold)] sm:text-2xl"
+                  className="font-editorial text-2xl italic text-[var(--gold)] sm:text-3xl"
                 >
                   {INTRO_CONTENT.cd2TrailerTitle}
                 </motion.p>
               </div>
             )}
 
-            {/* CD 2 Video Playback — plays until finished */}
+            {/* CD 2 Video Playback — fitted cleanly inside TV */}
             {(phase === "cd2-video" || phase === "zooming") && (
               <div className="relative z-10 flex h-full w-full items-center justify-center bg-black">
                 <video
-                  src={HERO_VIDEO_URL}
+                  src={INTRO_CD2_VIDEO_URL}
                   autoPlay
+                  muted
                   playsInline
                   controls
                   onEnded={finishCd2}
                   onError={finishCd2}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-cover"
                 />
                 <button
                   type="button"
@@ -264,11 +264,8 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
             )}
           </div>
 
-          {/* TV Bezel Brand Plate & LED */}
-          <div className="mt-2.5 flex items-center justify-between px-1">
-            <span className="font-reel text-[10px] tracking-[0.3em] text-[var(--gold)]/85 uppercase">
-              {INTRO_CONTENT.brandName}
-            </span>
+          {/* TV Bezel LED */}
+          <div className="mt-2.5 flex items-center justify-end px-1">
             <span
               className={`h-2 w-2 rounded-full transition-colors ${
                 phase === "idle" || phase === "cd1-ejected"
@@ -288,8 +285,8 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               }`}
               aria-hidden="true"
             />
-            <span className="font-reel text-[10px] tracking-[0.26em] text-[var(--cream)]/70 uppercase">
-              {INTRO_CONTENT.brandName}
+            <span className="font-reel text-[10px] tracking-[0.22em] text-[var(--cream)]/60 uppercase">
+              DVD
             </span>
           </div>
           <div className="relative flex flex-col items-center">
@@ -302,7 +299,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                 opacity:
                   phase === "cd1-loading" || phase === "cd2-loading" ? 1 : 0,
               }}
-              transition={{ duration: 0.45, ease: "easeOut" }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: "top center" }}
               className="mt-0.5 h-1.5 w-20 rounded-b border-x border-b border-[var(--lavender)]/40 bg-[#2a2238] sm:w-28"
             />
@@ -318,7 +315,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
           </div>
         </div>
 
-        {/* CD Rack */}
+        {/* CD Rack — discs smoothly slide out into player & stay removed */}
         <div className="flex flex-col items-center gap-2">
           <p className="font-reel text-[10px] tracking-[0.28em] text-[var(--gold)]/85 uppercase">
             {phase === "cd1-ejected"
@@ -326,24 +323,25 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               : INTRO_CONTENT.rackLabelInitial}
           </p>
 
-          <div className="flex items-center gap-5">
-            <AnimatePresence>
-              {phase !== "cd1-playing" && phase !== "cd1-loading" && (
+          <div className="flex min-h-[74px] items-center justify-center gap-5">
+            <AnimatePresence mode="popLayout">
+              {showCd1InRack && (
                 <motion.button
                   key="cd1"
                   type="button"
                   onClick={handleCd1Click}
-                  disabled={phase !== "idle"}
                   initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: phase === "idle" ? 1 : 0.35, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.7 }}
-                  whileHover={phase === "idle" ? { scale: 1.06 } : undefined}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{
+                    opacity: 0,
+                    y: -52,
+                    scale: 0.45,
+                    rotate: 120,
+                    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  whileHover={{ scale: 1.06 }}
                   aria-label="Play CD 1"
-                  className={`group relative flex h-16 w-16 flex-col items-center justify-center rounded-full border border-white/15 cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[72px] sm:w-[72px] ${
-                    phase === "idle"
-                      ? "cursor-pointer hover:border-[var(--lavender)]"
-                      : "cursor-not-allowed grayscale"
-                  }`}
+                  className="group relative flex h-16 w-16 cursor-pointer flex-col items-center justify-center rounded-full border border-white/15 cd-disc shadow-lg hover:border-[var(--lavender)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[72px] sm:w-[72px]"
                 >
                   <span className="h-4 w-4 rounded-full border border-white/30 bg-[#0d0c10]" />
                   <span className="font-reel mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] tracking-widest text-[var(--cream)]">
@@ -351,34 +349,44 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
                   </span>
                 </motion.button>
               )}
-            </AnimatePresence>
 
-            <motion.button
-              type="button"
-              onClick={handleCd2Click}
-              disabled={phase !== "cd1-ejected"}
-              animate={
-                phase === "cd1-ejected" && !shouldReduceMotion
-                  ? { scale: [1, 1.05, 1] }
-                  : { scale: 1 }
-              }
-              transition={{ duration: 1.8, repeat: Infinity }}
-              aria-label="Play CD 2"
-              className={`relative flex h-16 w-16 flex-col items-center justify-center rounded-full border cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[72px] sm:w-[72px] ${
-                phase === "cd1-ejected"
-                  ? "cursor-pointer border-[var(--lavender)] shadow-[0_0_20px_rgba(166,130,230,0.35)]"
-                  : "cursor-not-allowed border-white/10 opacity-35 grayscale"
-              }`}
-            >
-              <span className="h-4 w-4 rounded-full border border-white/30 bg-[#0d0c10]" />
-              <span className="font-reel mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] tracking-widest text-[var(--cream)]">
-                CD 2
-              </span>
-            </motion.button>
+              {showCd2InRack && (
+                <motion.button
+                  key="cd2"
+                  type="button"
+                  onClick={handleCd2Click}
+                  disabled={phase !== "cd1-ejected"}
+                  animate={
+                    phase === "cd1-ejected" && !shouldReduceMotion
+                      ? { scale: [1, 1.05, 1] }
+                      : { scale: 1 }
+                  }
+                  exit={{
+                    opacity: 0,
+                    y: -52,
+                    scale: 0.45,
+                    rotate: 120,
+                    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  transition={{ duration: 1.8, repeat: Infinity }}
+                  aria-label="Play CD 2"
+                  className={`relative flex h-16 w-16 flex-col items-center justify-center rounded-full border cd-disc shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lavender)] sm:h-[72px] sm:w-[72px] ${
+                    phase === "cd1-ejected"
+                      ? "cursor-pointer border-[var(--lavender)] shadow-[0_0_20px_rgba(166,130,230,0.35)]"
+                      : "cursor-not-allowed border-white/10 opacity-35 grayscale"
+                  }`}
+                >
+                  <span className="h-4 w-4 rounded-full border border-white/30 bg-[#0d0c10]" />
+                  <span className="font-reel mt-1 rounded bg-black/80 px-1.5 py-0.5 text-[8px] tracking-widest text-[var(--cream)]">
+                    CD 2
+                  </span>
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* Context-aware Guided Pointer (auto-hides) */}
+        {/* Context-aware Guided Pointer */}
         <AnimatePresence mode="wait">
           {phase === "idle" && (
             <GuidedPointer key="gp-cd1" label="Choose CD 1" direction="up" />
@@ -386,7 +394,11 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
           {phase === "cd1-playing" && (
             <GuidedPointer
               key="gp-remote"
-              label={scrolledBottom ? "Press Eject on remote" : "Scroll or eject when ready"}
+              label={
+                scrolledBottom
+                  ? "Press Eject on remote"
+                  : "Scroll or eject when ready"
+              }
               direction="right"
             />
           )}
@@ -401,7 +413,7 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
           </p>
         )}
 
-        {/* Floating AYOTHEGA Remote when CD 1 is playing */}
+        {/* Floating Remote when CD 1 is playing */}
         <AnimatePresence>
           {phase === "cd1-playing" && (
             <motion.div
@@ -410,9 +422,6 @@ export function StageIntroRoom({ onEnterMain }: StageIntroRoomProps) {
               exit={{ opacity: 0, x: 24 }}
               className="fixed right-3 bottom-4 z-50 flex flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-[#1b181f]/95 p-2.5 shadow-2xl backdrop-blur-md sm:right-8 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:p-3"
             >
-              <span className="font-reel text-[8px] tracking-[0.22em] text-[var(--gold)] uppercase">
-                {INTRO_CONTENT.brandName}
-              </span>
               <button
                 type="button"
                 onClick={() => handleScrollRemote("up")}

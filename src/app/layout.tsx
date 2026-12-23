@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Moonlight — A Feature Presentation",
+  title: "Moonlight — Odunayo",
   description:
     "Starring Odunayo (Moonlight), as herself — every scene, unscripted and worth remembering. Directed by David, her one and only.",
 };

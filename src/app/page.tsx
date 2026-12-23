@@ -43,7 +43,7 @@ const SCENE_CHAPTERS = [
   { id: "posters", label: "How I'd Describe You" },
   { id: "outtakes", label: "Outtakes" },
   { id: "messages", label: "Messages" },
-  { id: "secret-reel", label: "Unmarked Reel" },
+  { id: "secret-reel", label: "Closing Dedication" },
   { id: "end-movie", label: "Finale" },
 ];
 

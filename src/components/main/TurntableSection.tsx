@@ -174,16 +174,13 @@ export function TurntableSection() {
           </div>
 
           {!hasInteracted && (
-            <GuidedPointer label="Drop the needle" direction="up" />
+            <GuidedPointer label="Tap on the music disc" direction="up" />
           )}
 
           <p className="font-reel text-xs tracking-[0.25em] text-[var(--lilac)]/85 uppercase">
             {playing
               ? TURNTABLE_CONTENT.promptPlaying
               : TURNTABLE_CONTENT.promptIdle}
-          </p>
-          <p className="font-reel text-[10px] text-[var(--cream)]/45">
-            {TURNTABLE_CONTENT.placeholderNote}
           </p>
         </div>
       </div>
