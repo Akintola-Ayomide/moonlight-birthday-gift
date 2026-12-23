@@ -17,7 +17,6 @@ import { TicketsSection } from "@/components/main/TicketsSection";
 import { TurntableSection } from "@/components/main/TurntableSection";
 import { GallerySection } from "@/components/main/GallerySection";
 import { PostersSection } from "@/components/main/PostersSection";
-import { OuttakesSection } from "@/components/main/OuttakesSection";
 import { MessagesSection } from "@/components/main/MessagesSection";
 import { SecretReelSection } from "@/components/main/SecretReelSection";
 import { EndMovieSection } from "@/components/main/EndMovieSection";
@@ -38,10 +37,9 @@ const SCENE_CHAPTERS = [
   { id: "constellation", label: "Under the Moonlight" },
   { id: "letter", label: "The Letter" },
   { id: "tickets", label: "10 Reasons" },
-  { id: "turntable", label: "Side A · Voice Note" },
+  { id: "turntable", label: "A Voice, Just for Moonlight" },
   { id: "gallery", label: "Moments of Moonlight" },
   { id: "posters", label: "How I'd Describe You" },
-  { id: "outtakes", label: "Outtakes" },
   { id: "messages", label: "Messages" },
   { id: "secret-reel", label: "Closing Dedication" },
   { id: "end-movie", label: "Finale" },
@@ -226,7 +224,6 @@ export default function Home() {
               <TurntableSection />
               <GallerySection />
               <PostersSection />
-              <OuttakesSection />
               <MessagesSection />
               <SecretReelSection />
               <EndMovieSection onEndMovie={() => setStage("outro-room")} />

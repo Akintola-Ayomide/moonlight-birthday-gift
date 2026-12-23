@@ -76,10 +76,7 @@ export function TurntableSection() {
       aria-label="Voice message record player"
       className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-28"
     >
-      <p className="font-reel text-[11px] tracking-[0.34em] text-[var(--lavender)] uppercase">
-        {TURNTABLE_CONTENT.eyebrow}
-      </p>
-      <h2 className="font-editorial mt-3 text-3xl italic text-[var(--cream)] sm:text-4xl">
+      <h2 className="font-editorial text-3xl italic text-[var(--cream)] sm:text-4xl">
         {TURNTABLE_CONTENT.title}
       </h2>
 
@@ -119,13 +116,10 @@ export function TurntableSection() {
           >
             {/* Center Plum/Lavender Label */}
             <div className="flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-[var(--lavender)]/70 bg-[var(--bg-plum)] shadow-inner">
-              <span className="font-reel text-[8px] tracking-[0.22em] text-[var(--lilac)] uppercase">
-                SIDE A
-              </span>
-              <span className="font-editorial mt-0.5 text-sm italic text-[var(--cream)]">
+              <span className="font-editorial text-sm italic text-[var(--cream)]">
                 Moonlight
               </span>
-              <span className="mt-1 h-2.5 w-2.5 rounded-full bg-[#08060d]" />
+              <span className="mt-1.5 h-2.5 w-2.5 rounded-full bg-[#08060d]" />
             </div>
           </motion.div>
 

@@ -17,21 +17,13 @@ export interface FriendMessage {
   id: string;
   sender: string;
   displayTitle: string;
-  body: string;
-  isPlaceholder: boolean;
+  audioSrc: string;
 }
 
 export interface PosterItem {
   id: number;
   imageSrc: string;
   caption: string;
-}
-
-export interface OuttakeItem {
-  id: number;
-  title: string;
-  audioSrc: string;
-  durationLabel: string;
 }
 
 export const HERO_VIDEO_URL =
@@ -155,11 +147,10 @@ export const TICKET_STUBS: TicketStub[] = [
 ];
 
 export const TURNTABLE_CONTENT = {
-  eyebrow: "SIDE A",
   title: "A Voice, Just for Moonlight",
   promptIdle: "tap on the music disc",
   promptPlaying: "tap to pause",
-  audioSrc: "/media/audio/voice-note.wav",
+  audioSrc: "/media/audio/voices/David.opus",
 };
 
 export const MEMORIES_GALLERY: MemoryItem[] = [
@@ -208,68 +199,61 @@ export const POSTERS_CONTENT = {
   ] as PosterItem[],
 };
 
-export const OUTTAKES_CONTENT = {
-  title: "🎬 OUTTAKES & INSIDE JOKES",
-  eyebrow: "funny memories & outtake clips",
-  takes: [
-    {
-      id: 1,
-      title: "Take 1",
-      audioSrc: "/media/audio/outtake-1.wav",
-      durationLabel: "0:06",
-    },
-    {
-      id: 2,
-      title: "Take 2",
-      audioSrc: "/media/audio/outtake-2.wav",
-      durationLabel: "0:06",
-    },
-    {
-      id: 3,
-      title: "Take 3",
-      audioSrc: "/media/audio/outtake-3.wav",
-      durationLabel: "0:06",
-    },
-  ] as OuttakeItem[],
-};
-
 export const FRIEND_MESSAGES: FriendMessage[] = [
   {
-    id: "wish-1",
-    sender: "Friend 01",
-    displayTitle: "Wish 01",
-    isPlaceholder: true,
-    body: "[Birthday Wish from Friend / Family 01 — Awaiting client-supplied message for Odunayo.]",
+    id: "mum",
+    sender: "Mum",
+    displayTitle: "Mum",
+    audioSrc: "/media/audio/voices/Mum.m4a",
   },
   {
-    id: "wish-2",
-    sender: "Friend 02",
-    displayTitle: "Wish 02",
-    isPlaceholder: true,
-    body: "[Birthday Wish from Friend / Family 02 — Awaiting client-supplied message for Odunayo.]",
+    id: "dad",
+    sender: "Dad",
+    displayTitle: "Dad",
+    audioSrc: "/media/audio/voices/Dad.m4a",
   },
   {
-    id: "wish-3",
-    sender: "Friend 03",
-    displayTitle: "Wish 03",
-    isPlaceholder: true,
-    body: "[Birthday Wish from Friend / Family 03 — Awaiting client-supplied message for Odunayo.]",
+    id: "ashabi",
+    sender: "Ashabi",
+    displayTitle: "Ashabi",
+    audioSrc: "/media/audio/voices/Ashabi.m4a",
   },
   {
-    id: "wish-4",
-    sender: "Friend 04",
-    displayTitle: "Wish 04",
-    isPlaceholder: true,
-    body: "[Birthday Wish from Friend / Family 04 — Awaiting client-supplied message for Odunayo.]",
+    id: "lateefat",
+    sender: "Lateefat",
+    displayTitle: "Lateefat",
+    audioSrc: "/media/audio/voices/Lateefat.m4a",
+  },
+  {
+    id: "naimot",
+    sender: "Naimot",
+    displayTitle: "Naimot",
+    audioSrc: "/media/audio/voices/Naimot.aac",
+  },
+  {
+    id: "tife",
+    sender: "Tife",
+    displayTitle: "Tife",
+    audioSrc: "/media/audio/voices/Tife.m4a",
   },
 ];
 
 export const SECRET_REEL_CONTENT = {
   eyebrow: "CLOSING DEDICATION",
   prompt: "click to reveal",
-  letter: `[Closing Dedication for Odunayo — Awaiting Client]
+  letter: `A Little Something About Our Future ❤️
 
-This sealed envelope is reserved for a final personal note or closing dedication for Moonlight before the curtains close.`,
+My love, one thing I know is that I don’t just want to enjoy what we have right now; I want to see where life takes us together. I want to make more memories with you, laugh over the silliest things, go on random dates, have those long conversations, and enjoy even the simplest moments of being around each other.
+
+I want to be there for your wins, your difficult days, your dreams, and everything in between. I want to watch you grow, achieve the things you’ve always wanted, and be someone who constantly reminds you how capable you are. I also want us to grow together, understand each other better, learn from our mistakes, and keep finding ways to make what we have even more beautiful.
+
+I know we won’t always get everything right, and I’m not expecting us to have a perfect relationship. We’ll have our moments, our disagreements, and days when understanding each other might take a little more effort. But I hope we never stop trying, never stop communicating, and never lose the willingness to choose each other.
+
+Honestly, I look forward to so many things with you. More birthdays, more pictures, more inside jokes, more adventures, more random memories, and hopefully, many years of looking at you and being grateful that I get to experience life with you.
+
+I don’t know exactly what tomorrow holds, but I know that I want to keep building something meaningful with you. I’m happy I have you in my life, and I hope that when we look back someday, we’ll have so many beautiful stories to tell about us.
+
+I love what we have, I appreciate who you are, and I’m genuinely excited about everything still ahead of us. Here’s to you, me, and hopefully a whole lot of beautiful tomorrows together. ❤️`,
 };
 
 export const OUTRO_CONTENT = {
